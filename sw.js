@@ -1,6 +1,6 @@
 // Network first, fall back to cache: testers always get the newest deploy when online,
 // and the app still opens offline. Bump VERSION when you want to clear old caches.
-const VERSION = 'cli-v5';
+const VERSION = 'cli-v6';
 const CORE = ['./', './index.html', './data/appdata.js', './manifest.json', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
