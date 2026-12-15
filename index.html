@@ -193,6 +193,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .stars{color:#e0a92b;font-size:14px;letter-spacing:1px;white-space:nowrap}.stars i{font-style:normal;font-weight:700;color:var(--aink);margin-left:4px;letter-spacing:0}
 .tq{display:block;margin-top:6px;font:italic 15px/1.45 "Noto Serif",Georgia,serif;color:var(--aink);quotes:"“" "”"}
 .tqs{display:block;font-size:12.5px;color:var(--amute);margin-top:3px}
+.revs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none}.revs::-webkit-scrollbar{display:none}
+.rev{flex:0 0 78%;scroll-snap-align:start;margin:0;background:#fff;border:1px solid var(--aline);border-left:3px solid var(--gold);border-radius:12px;padding:12px 14px}
+.rev q{display:block;font:italic 16px/1.45 "Noto Serif",Georgia,serif;color:var(--aink);quotes:"“" "”"}
+.rev figcaption{font-size:12.5px;color:var(--amute);margin-top:6px}
+.revsum{font-size:14px;margin:4px 0 2px}.revsum b{font-size:15px}
 .tslots{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:var(--teal);background:#e3eef1;border-radius:999px;padding:3px 10px}
 .tsel{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center}.tsel .i{width:16px;height:16px}
 .av2{width:44px;height:44px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px}
@@ -410,8 +415,9 @@ const TUTORS=[
  {n:'June',img:'tutors/june.webp',t:[1,2,4]},
  {n:'Carmen',img:'tutors/carmen.webp',t:[0,1,3,4]},
  {n:'Leah',img:'tutors/leah.webp',t:[2,3,5]},
- {n:'Echo',img:'tutors/echo.webp',t:[1,4,5]}];
-const ava=(u,sz)=>`<span class="av2 ph" style="width:${sz}px;height:${sz}px;background-image:url('${u.img}')" role="img" aria-label="${u.n}"></span>`;
+ {n:'Nancy',img:'tutors/nancy.webp',bg:'50% 27%/400%',t:[1,4,5],q:'My online teacher, Nancy, is great and she also teaches in person at CLI.',qs:'CLI student review, Go Overseas'}];
+const REVIEWS=['The teachers at CLI are very experienced and patient.','I had three teachers all with great senses of humor.','My teachers noticed improvements in me even when I couldn’t see them.','Expect your teachers to craft lessons emphasizing your priorities.'];
+const ava=(u,sz)=>`<span class="av2 ph" style="width:${sz}px;height:${sz}px;background-image:url('${u.img}');${u.bg?'background:url('+u.img+') '+u.bg+' no-repeat #e9e1d6':''}" role="img" aria-label="${u.n}"></span>`;
 const TIMES=['9:30 AM','10:00 AM','11:30 AM','1:00 PM','2:30 PM','4:00 PM'];
 const fresh=()=>{const s={tab:'start',ob:{s:0,qi:0,sc:0,self:null,lv:null},lvl:null,cur:'food',mods:Object.fromEntries(BUILT.map(k=>[k,{prep:[false,false,false],calls:[],tasks:0}])),seenFree:false,paidMin:0,bookings:[],openFb:null,xp:320,due:18,freeMin:60,spent:0,saved:46,min:4,missed:[],myCards:[],pyOn:null,rev:0,card:0,flip:false,call:null,cheered:new Set(),chip:null,q:'',bk:{d:1,t:1,tu:0,topic:'Ordering food'},callTopic:null,plan:false,hint:null,play:null,line:-1,savedW:new Set(),done:new Set(),inCall:false};Object.defineProperties(s,{prep:{get(){return this.mods[this.cur].prep}},calls:{get(){return this.mods[this.cur].calls}},tasks:{get(){return this.mods[this.cur].tasks},set(v){this.mods[this.cur].tasks=v}}});return s};
 const SAVE_KEY='cli-app-state-v1',KEEP=['tab','ob','lvl','cur','mods','seenFree','paidMin','bookings','xp','due','freeMin','spent','saved','min','missed','rev','card','call','chip','bk','myCards','pyOn'],SETK=['cheered','savedW','done'];
@@ -525,6 +531,9 @@ ${past.length?past.map(c=>{const key=c.k+c.i,met=c.sc.filter(v=>v>=3).length,ope
 
 booking:()=>`${top()}<div style="display:flex;gap:12px;align-items:center"><button class="back" data-a="go" data-v="practice" aria-label="Back">${ic('back')}</button><h2 class="h" style="margin:0;font-size:26px">Book a teacher call</h2></div><div style="height:12px"></div>
 <div class="c" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="lab">Topic</div><div class="t">${esc(S.bk.topic)}</div></div><button class="linkb" data-a="sched">Change ›</button></div>
+<div class="lab" style="margin-top:14px">What students say</div>
+<div class="revs">${REVIEWS.map(r=>`<figure class="rev"><q>${r}</q><figcaption>CLI student · Go Overseas</figcaption></figure>`).join('')}</div>
+<div class="revsum"><span class="stars">★★★★★</span> <b>4.95</b> from 130 student reviews on Go Overseas</div>
 <div class="lab" style="margin-top:14px">Choose a tutor</div>${TUTORS.map((u,i)=>`<button class="tut${S.bk.tu===i?' on':''}" data-a="btu" data-v="${i}">${ava(u,60)}<span><span class="tn"><b>${u.n}</b><span class="stars" aria-label="Rated 5 out of 5">★★★★★<i>5.0</i></span></span>${u.q?`<q class="tq">${esc(u.q)}</q><span class="tqs">${esc(u.qs)}</span>`:''}<span class="tslots">${u.t.length} open times</span></span>${S.bk.tu===i?`<span class="tsel">${ic('check')}</span>`:''}</button>`).join('')}
 <div class="lab" style="margin-top:14px">Choose a date</div><div class="dates">${days.map((d,i)=>`<button class="${S.bk.d===i?'on':''}" data-a="bd" data-v="${i}">${d.m}<b>${d.d}</b>${d.w}</button>`).join('')}</div>
 <div style="display:flex;justify-content:space-between"><div class="lab">Time</div><span class="m">Eastern Time (ET)</span></div><div class="times">${TIMES.map((t,i)=>{const ok=TUTORS[S.bk.tu].t.includes(i);return `<button class="${S.bk.t===i&&ok?'on':''}" data-a="bt" data-v="${i}" ${ok?'':'disabled aria-label="'+t+', not available"'}>${t}</button>`}).join('')}</div>
