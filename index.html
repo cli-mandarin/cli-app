@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CLI</title>
+<meta name="theme-color" content="#faf8f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CLI">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Noto+Serif:wght@400;600&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, warm, product-grade; a booth visitors can pick up and use in 3 minutes
+   IDEA: a gallery wall label beside a working object — the phone is the exhibit, the side panels are its placard
+   PICTURE: a live, clickable phone running the five designed screens, with guided missions
+   COLOUR and TYPE: the app's own system — CLI red, deep teal, honey gold on warm paper; Noto Serif titles, Jost UI, Noto Serif SC for hanzi
+   LAYOUT: missions left, phone centre, design rationale right; stacks to missions → phone → notes on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#efe9e1,#1b1917);--ink:light-dark(#24201c,#efe9e1);--mute:light-dark(#6f675e,#b3aa9f);--card:light-dark(#fbf9f6,#262320);--line:light-dark(#e2d9cd,#3a3530);
+--red:#d4202a;--teal:#1d5a72;--gold:#b0852a;--goldbg:#f6e9c4;--app:#faf8f4;--aline:#ebe3d8;--aink:#24201c;--amute:#857c72}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,"Avenir Next",Avenir,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.zh{font-family:"Noto Serif SC","Songti SC",serif}
+.serif{font-family:"Noto Serif",Georgia,serif;font-weight:400}
+.wrap{max-width:1440px;margin:0 auto;padding:24px max(3vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 392px minmax(0,1fr);grid-template-areas:"intro phone notes";gap:clamp(20px,3vw,44px);align-items:start;min-height:100vh}
+.intro{grid-area:intro;padding-top:12px}.phonecol{grid-area:phone;position:sticky;top:16px}.notes{grid-area:notes;padding-top:12px}
+h1{font:400 clamp(32px,3.2vw,44px)/1.05 "Noto Serif",Georgia,serif;margin:6px 0 10px;text-wrap:balance}
+.kick{color:var(--red);font-weight:600;font-size:14px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:46ch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.mis{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mis li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mis li:last-child{border:0}
+.tick{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--mute)}
+.mis li.ok .tick{background:var(--teal);border-color:var(--teal);color:#fff}
+.mis li.ok b{text-decoration:line-through;text-decoration-color:var(--mute)}
+.mis b{font-weight:600;display:block;line-height:1.3}.mis small{color:var(--mute);font-size:13px;line-height:1.35;display:block}
+.show{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;min-height:36px}
+.show:hover{border-color:var(--red);color:var(--red)}
+.meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0 14px}.meter i{display:block;height:100%;background:var(--red);transition:width .4s}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.reset{background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:40px}
+.donebox{display:none;margin-top:14px;background:var(--teal);color:#fff;border-radius:16px;padding:18px}.donebox.on{display:block}
+.donebox h3{font:400 24px/1.15 "Noto Serif",serif;margin:0 0 6px}
+/* phone */
+.phone{background:#1f1c1a;border-radius:52px;padding:12px;box-shadow:0 30px 60px -20px rgba(40,25,10,.45),0 0 0 1px #000 inset}
+.scr{position:relative;background:var(--app);color:var(--aink);border-radius:40px;height:clamp(620px,calc(100vh - 56px),800px);display:flex;flex-direction:column;overflow:hidden}
+.sb{display:flex;justify-content:space-between;padding:14px 26px 4px;font-size:13px;font-weight:600}
+.sb .isl{width:96px;height:6px;border-radius:9px;background:#d9d2c8;margin-top:6px}
+#view{flex:1;overflow-y:auto;padding:6px 20px 24px;scrollbar-width:none}#view::-webkit-scrollbar{display:none}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--aline);padding:8px 6px 18px;background:var(--app)}
+.tabs button{background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:#6d655d;padding:6px 0;min-height:44px}
+.tabs button.on{color:var(--red)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 14px}
+.logo{display:flex;gap:3px}.logo span{background:var(--red);color:#fff;height:40px;display:grid;place-items:center;font-weight:500}
+.logo span:first-child{width:40px;font-size:24px}.logo span:last-child{padding:0 10px;letter-spacing:.12em;font-size:18px}
+.av{width:38px;height:38px;border-radius:50%;border:1px solid var(--aline);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--teal);background:#fff}
+.h{font:400 30px/1.1 "Noto Serif",Georgia,serif;margin:0 0 6px}
+.sub{color:var(--amute);font-size:13.5px;margin:0 0 14px;line-height:1.45}
+.c{background:#fffdfa;border:1px solid var(--aline);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 2px 6px -4px rgba(60,40,20,.25)}
+.lab{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--red);text-transform:uppercase;margin-bottom:6px}
+.t{font-weight:600;font-size:15px;line-height:1.3}.m{color:var(--amute);font-size:12.5px;line-height:1.4}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;background:var(--red);color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:600;font-size:14px;min-height:42px}
+.btn.ghost{background:#fff;color:var(--teal);border:1px solid var(--aline)}
+.btn.w{width:100%}
+.pill{display:inline-block;background:var(--goldbg);color:#7d5d14;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.g2 .c{margin:0}
+.stat{text-align:left;background:#fffdfa;border:1px solid var(--aline);border-radius:12px;padding:12px 12px 14px;min-height:84px}
+.stat b{display:block;font:600 26px/1.1 "Noto Serif",serif}.stat span{font-size:12px;color:var(--amute)}
+.bar{height:6px;background:#eee6da;border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--teal);transition:width .4s}
+.step{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:#fffdfa;border:1px solid var(--aline);border-radius:12px;padding:12px;margin-bottom:8px}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;border:1.5px solid #d8cfc3;color:#857c72;background:#fff}
+.dot.done{background:var(--teal);border-color:var(--teal);color:#fff}.dot.open{background:var(--red);border-color:var(--red);color:#fff}
+.dark{background:#2a2623;color:#fff;border-radius:12px;padding:14px 16px;margin-top:6px}
+.dark .lab{color:#e6b94b}
+.flash{text-align:left;width:100%;min-height:210px;cursor:pointer}
+.big{font:700 64px/1 "Noto Serif SC",serif;color:var(--teal);white-space:nowrap}
+.py{color:var(--red);font-weight:600;font-size:18px}
+.ex{border-left:3px solid var(--red);padding:2px 0 2px 10px;margin-top:10px}
+.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 12px}
+.rates button{background:#fff;border:1px solid var(--aline);border-radius:8px;padding:8px 0;font-size:13px;font-weight:600;min-height:44px}
+.rates button small{display:block;font-weight:400;color:var(--amute);font-size:11px}
+.rates button.good{background:var(--red);color:#fff;border-color:var(--red)}.rates button.good small{color:#ffd9da}
+.search{display:flex;gap:8px;align-items:center;border:1px solid var(--aline);border-radius:999px;padding:0 14px;background:#fff;margin-bottom:12px}
+.search input{border:0;outline:0;background:transparent;font:16px Jost,sans-serif;padding:11px 0;width:100%;color:var(--aink)}
+.search:focus-within{border-color:var(--teal)}
+.res{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--aline);border-radius:10px;padding:8px 10px;margin-bottom:6px;min-height:52px}
+.res .zh{font-size:22px;color:var(--teal)}
+.tzg{display:flex;gap:8px;flex-wrap:wrap}
+.tzg span{width:56px;height:56px;border:1px solid #e2d8cb;border-radius:6px;display:grid;place-items:center;font:500 32px "Noto Serif SC",serif;color:var(--teal);background:linear-gradient(#efe7dc,#efe7dc) center/1px 100% no-repeat,linear-gradient(#efe7dc,#efe7dc) center/100% 1px no-repeat,#fff;animation:ink 1.2s ease both}
+@keyframes ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.trk{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center}
+.play{width:40px;height:40px;border-radius:50%;border:0;background:#f3d9d4;color:var(--red);display:grid;place-items:center}
+.play.on{background:var(--red);color:#fff}
+.lines{margin-top:10px;display:grid;gap:4px}.lines p{margin:0;padding:6px 8px;border-radius:8px;font-size:14px}.lines p.on{background:#fbeee0}
+.lines p small{display:block;color:var(--amute);font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{border:0;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;min-height:32px;background:#f8e3e2;color:var(--red)}
+.chip.t{background:#e0ecf0;color:var(--teal)}.chip.on{outline:2px solid currentColor}
+.feed{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:6px 0}
+.ini{width:34px;height:34px;border-radius:50%;background:#2a2623;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.heart{background:none;border:1px solid var(--aline);border-radius:999px;padding:4px 10px;font-size:12px;display:flex;gap:4px;align-items:center;min-height:34px}
+.heart.on{color:var(--red);border-color:var(--red)}
+.dates{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+.dates button{background:#fff;border:1px solid var(--aline);border-radius:10px;padding:6px 0;font-size:12px;line-height:1.2;min-height:62px}
+.dates button b{display:block;font:600 20px "Noto Serif",serif}
+.dates button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.times button{background:#fff;border:1px solid var(--aline);border-radius:8px;padding:9px 0;font-size:13px;font-weight:600;min-height:42px}
+.times button.on{border:2px solid var(--teal);color:var(--teal);background:#eef5f7}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:8px 10px;align-items:center;font-size:13.5px}
+.dur{width:100%;accent-color:var(--red);margin:10px 0 2px;height:28px}
+.kv select{font:15px Jost,sans-serif;padding:7px 8px;border:1px solid var(--aline);border-radius:8px;background:#fff;color:var(--aink);width:100%}
+.tch{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.face{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#f3c9a8 0 30%,transparent 31%),radial-gradient(circle at 50% 30%,#2a201a 0 42%,transparent 43%),radial-gradient(circle at 50% 110%,#7a5a4a 0 50%,transparent 51%),#efe2d4}
+.back{width:36px;height:36px;border-radius:10px;border:1px solid var(--aline);background:#fff;display:grid;place-items:center}
+/* sheet */
+.shade{position:absolute;inset:0;background:rgba(30,20,10,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+.shade.on{opacity:1;pointer-events:auto}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:var(--app);border-radius:24px 24px 38px 38px;padding:10px 20px 26px;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 30px -10px rgba(0,0,0,.3)}
+#sheet.on{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:#d8cfc3;margin:0 auto 12px}
+.x{float:right;background:none;border:0;width:40px;height:40px;margin:-6px -8px 0 0;display:grid;place-items:center;color:var(--amute)}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--aline);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:15px;min-height:48px}
+.opt.right{border-color:var(--teal);background:#e9f3f5}.opt.wrong{border-color:var(--red);background:#fdeeee}
+.fb{border-radius:10px;padding:10px 12px;font-size:13.5px;margin:6px 0 12px}.fb.ok{background:#e9f3f5;color:#174a5e}.fb.no{background:#fdeeee;color:#9a1a22}
+.slot{min-height:54px;border:1.5px dashed #d8cfc3;border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tok{background:#fff;border:1px solid var(--aline);border-radius:8px;padding:8px 12px;font:500 20px "Noto Serif SC",serif;min-height:44px}
+.tok:disabled{opacity:.25}
+.prog{display:flex;gap:4px;margin-bottom:12px}.prog i{flex:1;height:4px;border-radius:4px;background:#e6ddd1}.prog i.on{background:var(--red)}
+#toast{z-index:40;position:absolute;left:16px;right:16px;bottom:88px;background:#2a2623;color:#fff;border-radius:12px;padding:10px 14px;font-size:13.5px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:none}
+.pulse{position:relative;animation:pl 1.4s ease-in-out infinite;border-radius:12px}
+@keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(212,32,42,.55)}50%{box-shadow:0 0 0 6px rgba(212,32,42,0)}}
+/* notes */
+.notes h2{font:400 26px/1.1 "Noto Serif",serif;margin:4px 0 10px}
+.notes dl{margin:0;display:grid;gap:12px}.notes dt{font-size:13px;font-weight:600;color:var(--red)}.notes dd{margin:2px 0 0;font-size:15px}
+.notes ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}.notes li{margin-bottom:4px}
+.map{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.map button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 10px;font-size:13px;min-height:36px}
+.map button.on{background:var(--red);border-color:var(--red);color:#fff}
+.map i{color:var(--mute);font-style:normal}
+.foot{color:var(--mute);font-size:13px;margin-top:14px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media(max-width:1120px){.wrap{grid-template-columns:392px minmax(0,1fr);grid-template-areas:"intro intro" "phone notes"}}
+@media(max-width:780px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "phone" "notes"}.phonecol{position:static;max-width:392px;width:100%;margin:0 auto}}
+@media(max-width:420px){.phone{padding:6px;border-radius:40px}.scr{border-radius:34px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.callv{position:absolute;inset:0;background:#1f1c1a;color:#fff;display:flex;flex-direction:column;padding:40px 16px 18px;z-index:2}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:10.5px;line-height:1.2;color:#a99f94}
+.stages span{border-top:3px solid #4a433d;padding-top:4px}.stages span.on{border-color:var(--red);color:#fff}.stages span.past{border-color:#8b8178}
+.vid{position:relative;height:170px;border-radius:18px;background:radial-gradient(circle at 50% 120%,#4a3a30,#25201c);margin:10px 0;display:grid;place-items:center;flex:none}
+.vid .face{width:100px;height:100px}
+.pip{position:absolute;right:10px;bottom:10px;width:54px;height:72px;border-radius:10px;background:#4a433d;display:grid;place-items:center;font-size:11px}
+.timer{position:absolute;left:12px;top:10px;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 10px;font-size:12px}
+.who{position:absolute;left:12px;bottom:10px;font-size:12px;line-height:1.3}
+.callscroll{flex:1;overflow-y:auto;scrollbar-width:none}.callscroll::-webkit-scrollbar{display:none}
+.bub{background:#2f2a26;border-radius:14px;padding:10px 12px;margin-bottom:8px}.bub .zh{font-size:17px}.bub small{display:block;color:#b9afa4;font-size:12px}
+.bub.me{background:#244f60;margin-left:34px}.bub.tip{background:#4a3a16;color:#f6e2a8}
+.reply{display:block;width:100%;text-align:left;background:#fff;color:var(--aink);border:0;border-radius:12px;padding:10px 14px;margin-top:6px;font-size:16px;min-height:46px}
+.reply.wrong{background:#fdeeee;color:#9a1a22}
+.ctrls{display:flex;justify-content:center;gap:18px;padding-top:10px}
+.ctrls button{width:48px;height:48px;border-radius:50%;border:0;background:#3a342f;color:#fff;display:grid;place-items:center;font-size:11px}
+.ctrls .end{background:var(--red)}
+.dots{display:inline-flex;gap:3px}.dots i{width:9px;height:9px;border-radius:50%;background:#e2d9cd}.dots i.on{background:var(--teal)}
+.rub{display:grid;grid-template-columns:1fr auto auto;gap:8px 10px;align-items:center;font-size:13px}
+.met{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e0ecf0;color:var(--teal);white-space:nowrap}.met.no{background:#f8e3e2;color:var(--red)}
+.conf{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 4px}
+.conf button{border:1px solid var(--aline);background:#fff;border-radius:12px;min-height:56px;font:600 20px "Noto Serif",serif;color:var(--aink)}
+.conf button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.recb{width:84px;height:84px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;margin:8px auto;font-weight:600}
+.recb.on{animation:pl 1.2s infinite}
+.wave{display:flex;gap:3px;align-items:center;justify-content:center;height:40px}.wave i{width:4px;border-radius:3px;background:var(--teal);height:8px}
+.wave.on i{animation:wv .9s ease-in-out infinite}.wave i:nth-child(odd){animation-delay:.3s}.wave i:nth-child(3n){animation-delay:.6s}
+@keyframes wv{50%{height:34px}}
+.ref{margin:12px 0 0;font-size:13px;color:var(--mute)}
+.ob{display:flex;flex-direction:column;min-height:100%}
+#pop{position:absolute;inset:0;z-index:30;display:none;place-items:center;padding:18px;background:rgba(30,20,10,.5)}
+#pop.on{display:grid}
+.tut{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--aline);border-radius:12px;padding:10px;margin-bottom:6px}
+.tut.on{border-color:var(--teal);background:#eef5f7}
+.av2{width:44px;height:44px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.times button:disabled{opacity:.35;text-decoration:line-through}
+.pack:disabled{opacity:.5}
+.cin{width:100%;border:1.5px solid var(--aline);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;margin-top:6px;background:#fff;color:var(--aink)}
+.popc{background:var(--app);border-radius:22px;padding:20px 18px 16px;width:100%;max-height:92%;overflow-y:auto;box-shadow:0 20px 50px -10px rgba(0,0,0,.45);animation:popin .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes popin{from{transform:scale(.92);opacity:0}}
+.popc .big2{font:600 40px/1 'Noto Serif',serif;color:var(--teal)}
+.pack{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--aline);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.pack.on{border-color:var(--teal);background:#eef5f7}
+.pack b{font-size:15px}.pack .m{grid-column:1}
+.linkb{background:none;border:0;padding:4px 0;color:var(--teal);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.linkb .i{width:16px;height:16px}
+.step .bar{display:block}.step.cur{border-color:var(--teal);border-width:1.5px}
+ruby{ruby-position:over}rt{font:500 .5em/1.1 Jost,system-ui,sans-serif;color:var(--red);letter-spacing:0}
+.callv rt,.dark rt{color:#e6b94b}.big rt{font-size:.3em}
+/* ===== App mode: full-screen phone app (PWA) ===== */
+html,body{height:100%;background:var(--app);color-scheme:light}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.intro,.notes{display:none!important}
+.wrap{display:block;max-width:none;padding:0;min-height:0;height:100%}
+.phonecol{position:static;max-width:520px;margin:0 auto;height:100%}
+.phone{background:none;border-radius:0;padding:0;box-shadow:none;height:100%}
+.scr{border-radius:0;height:100vh;height:100dvh}
+.sb{display:none}
+#view{padding-top:calc(env(safe-area-inset-top) + 6px);padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));-webkit-overflow-scrolling:touch}
+.tabs{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
+#sheet:not(.on){box-shadow:none;visibility:hidden}
+#sheet{border-radius:24px 24px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
+#toast{bottom:calc(env(safe-area-inset-bottom) + 80px)}
+.callv{padding-top:calc(env(safe-area-inset-top) + 16px);padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
+.cin,.kv select{font-size:16px}
+@media(min-width:521px){body{background:#e9e3da}.scr{box-shadow:0 0 0 1px var(--aline)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="intro">
+    <div class="kick">Gallery walk · Demonstration phase</div>
+    <h1>Try the CLI study app</h1>
+    <p class="lede">Follow Alex, an adult beginner, from placement to a live 15-minute tutor call and feedback. Use the phone like a real app, or follow the missions below.</p>
+    <div class="panel">
+      <div class="row"><b>Your missions</b><span id="count" style="color:var(--mute);font-size:14px">0 of 6</span></div>
+      <div class="meter"><i id="mbar" style="width:0"></i></div>
+      <ul class="mis" id="mis"></ul>
+    </div>
+    <div class="donebox" id="donebox"><h3>You tried every core flow</h3>Thanks for visiting. Ask us for your sticker, and remember to vote for the best Analysis and Design phases.</div>
+    <div class="row" style="margin-top:14px"><span class="foot" style="margin:0">Fictional learner and scores (as in the report's Table 7). Audio uses your device's Chinese voice; the call and recording are simulated.</span><button class="reset" id="reset">Reset for next visitor</button></div>
+  </section>
+
+  <div class="phonecol">
+    <div class="phone"><div class="scr">
+      <div class="sb"><span>09:41</span><span class="isl"></span><span>●●● ▭</span></div>
+      <div id="view"></div>
+      <nav class="tabs" id="tabs"></nav>
+      <div class="shade" id="shade"></div>
+      <div id="sheet" role="dialog" aria-modal="true"></div>
+      <div id="pop" role="dialog" aria-modal="true" aria-labelledby="popt"></div>
+      <div id="toast" role="status"></div>
+    </div></div>
+  </div>
+
+  <aside class="notes">
+    <div class="kick" id="nk">Screen 01</div>
+    <h2 id="nt"></h2>
+    <div class="panel"><dl id="nd"></dl><p class="ref" id="nr"></p></div>
+    <div class="panel" style="margin-top:14px">
+      <b style="font-size:14px">App map</b> <span style="color:var(--mute);font-size:13px">· tap to jump</span>
+      <div class="map" id="map"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const view=$('#view'),sheet=$('#sheet'),pop=$('#pop'),shade=$('#shade'),toastEl=$('#toast'),scrEl=document.querySelector('.scr');
+const P={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',path:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"/>',cards:'<path d="M4 5a2 2 0 012-2h5v17H6a2 2 0 00-2 2z M20 5a2 2 0 00-2-2h-5v17h5a2 2 0 012 2z"/>',practice:'<path d="M4 12a8 7 0 1116 0 8 7 0 01-12 6l-4 2 1-4a7 7 0 01-1-4z"/>',
+spk:'<path d="M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 010 6 M18.5 6.5a8 8 0 010 11"/>',play:'<path d="M8 5l11 7-11 7z" fill="currentColor"/>',pause:'<path d="M8 5v14 M16 5v14" stroke-width="3"/>',check:'<path d="M5 12l5 5 9-10"/>',lock:'<path d="M6 11h12v9H6z M8 11V8a4 4 0 018 0v3"/>',back:'<path d="M19 12H5 M11 6l-6 6 6 6"/>',
+x:'<path d="M6 6l12 12 M18 6L6 18"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',phone:'<path d="M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+glass:'<path d="M7 3h10 M7 21h10 M8 3c0 5 8 5 8 9s-8 4-8 9 M16 3c0 5-8 5-8 9s8 4 8 9"/>',cal:'<path d="M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor"/>',
+mic:'<path d="M9 5a3 3 0 016 0v6a3 3 0 01-6 0z M5 11a7 7 0 0014 0 M12 18v3"/>',bulb:'<path d="M9 18h6 M10 21h4 M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/>',video:'<path d="M3 7h12v10H3z M15 10l6-3v10l-6-3"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hasZh=s=>/[一-鿿]/.test(s);
+
+const W=(h,p,e,x,xe)=>({h,p,e,x,xe});
+const mc=(q,o,why,say)=>({k:'mc',q,o,a:0,why,say});
+const L=(st,z,e,o,hint)=>({st,z,e,o,a:0,hint});
+const TOPICS={
+ food:{t:'Ordering food',zh:'点菜',can:'ordering food',sub:'Order a meal, ask the price and answer simple questions.',L:{
+  1:{gram:'我想吃…… · 我想喝…… · 多少钱？',readT:'Restaurant dialogue',
+   words:[W('米饭','mǐfàn','cooked rice','我想吃米饭。','I want to eat rice.'),W('茶','chá','tea','我想喝茶。','I want to drink tea.'),W('水','shuǐ','water','我想喝水。','I want to drink water.'),W('苹果','píngguǒ','apple','我想吃苹果。','I want to eat an apple.'),W('多少钱','duōshao qián','how much (money)?','茶多少钱？','How much is the tea?'),W('块','kuài','yuan (spoken unit of money)','十块钱。','Ten yuan.'),W('吃','chī','to eat','你想吃什么？','What do you want to eat?'),W('喝','hē','to drink','你想喝什么？','What do you want to drink?')],
+   dialog:[['Server','你好！你想吃什么？','Hi! What would you like to eat?'],['Alex','我想吃米饭。','I’d like rice.'],['Server','你想喝什么？','What would you like to drink?'],['Alex','我想喝茶。多少钱？','I’d like tea. How much is it?'],['Server','十块钱。','Ten kuai.']],
+   sets:{vocab:{title:'Vocabulary check',qs:[mc('Listen. What does 米饭 mean?',['Rice','Tea','Water'],'米饭 mǐfàn = cooked rice. 茶 is tea, 水 is water.','米饭'),mc('Which word means “tea”?',['茶','水','米饭'],'茶 chá, second tone.')]},
+    grammar:{title:'Grammar check',qs:[{k:'ord',q:'Build: “I want to eat rice.”',t:['米饭','我','吃','想'],a:['我','想','吃','米饭'],why:'我 + 想 + 吃 + food. 想 (want to) comes before the verb.'},mc('How do you ask the price?',['多少钱？','几点？','你好吗？'],'多少钱 literally means “how much money”.')]},
+    reading:{title:'Reading check',qs:[{k:'read',q:'Read the restaurant dialogue. Tap a line to hear it.'},mc('What did Alex order?',['Rice and tea','Rice and water','Only tea'],'米饭 and 茶.'),mc('How much was it?',['10 kuai','4 kuai','100 kuai'],'十 = 10; 块 = kuai.')]}},
+   script:[L(0,'你好！我是李老师。我们今天说吃饭。好吗？','Hi! I’m Teacher Li. Today we’ll talk about eating. OK?',['好！','不是。'],'好 means “OK”.'),L(1,'“Rice” 汉语怎么说？','How do you say “rice” in Chinese?',['米饭','茶','水'],'It starts with mǐ…'),L(1,'“How much?” 汉语怎么说？','How do you say “How much?” in Chinese?',['多少钱？','几点？','你好吗？'],'duōshao …'),L(2,'好，现在我在饭店工作。你想吃什么？','OK, now I work in a restaurant. What would you like to eat?',['我想吃米饭。','我是米饭。','米饭想吃我。'],'Sentence starter: 我想吃 + food'),L(2,'你想喝什么？','What would you like to drink?',['我想喝茶。','我想吃茶。','不喝什么。'],'Use 喝 for drinks: 我想喝……'),L(2,'好。你想吃苹果吗？','OK. Would you like an apple?',['不想。多少钱？','苹果想。','我是苹果。'],'不想 = “no thanks”, then ask 多少钱？'),{st:3,z:'十块钱。太好了！谢谢你！',e:'Ten kuai. Great! Thank you! (Tip: mind the third tone in mǐfàn.)',o:['谢谢老师！'],a:0}],
+   fbt:[['Ordered food and a drink and asked the price.','Check the third tone in 米饭 mǐfàn.'],['Clearer tones and fewer pauses.','Listen to the whole question before answering.'],['Confident, clear ordering.','Try adding 请 (please).']],
+   task:{t:'A new restaurant',p:'Say what you want to eat and drink, then ask the price. Speak for about 20 seconds.',ai:['Language use: <span class="zh">我想吃</span> and <span class="zh">我想喝</span> used correctly.','Pronunciation: third tone in <span class="zh">想</span> was flat; try a low dip.','Continuity: one long pause before <span class="zh">多少钱</span>.']}},
+  2:{gram:'我想要…… · 多少钱？',readT:'Restaurant dialogue',
+   words:[W('面条','miàntiáo','noodles','我想要一碗面条。','I would like a bowl of noodles.'),W('米饭','mǐfàn','cooked rice','我想要一碗米饭。','I would like a bowl of rice.'),W('茶','chá','tea','我想要一杯茶。','I would like a cup of tea.'),W('多少钱','duōshao qián','how much (money)?','一碗面条多少钱？','How much is a bowl of noodles?'),W('一杯','yì bēi','one cup / glass (of)','请给我一杯水。','Please give me a glass of water.'),W('米粉','mǐfěn','rice noodles, especially Guilin-style','桂林米粉很好吃。','Guilin rice noodles are delicious.'),W('一碗','yì wǎn','one bowl (of)','来一碗米饭。','One bowl of rice, please.'),W('吃','chī','to eat','你想吃什么？','What would you like to eat?'),W('喝','hē','to drink','你要喝什么？','What would you like to drink?'),W('服务员','fúwùyuán','server, waiter','服务员，买单！','Server, the bill please!'),W('一共','yígòng','in total, altogether','一共二十五块。','Twenty-five kuai in total.'),W('块','kuài','yuan (spoken unit of money)','十块钱。','Ten yuan.')],
+   dialog:[['Server','你好，你想吃什么？','Hi, what would you like to eat?'],['Alex','我想要一碗面条。','I would like a bowl of noodles.'],['Server','要喝什么？','Anything to drink?'],['Alex','我想要一杯茶。多少钱？','A cup of tea, please. How much is it?'],['Server','一共二十五块。','Twenty-five kuai in total.']],
+   sets:{vocab:{title:'Vocabulary check',qs:[mc('Listen. What does 面条 mean?',['Noodles','Rice','Tea'],'面条 miàntiáo = noodles. 米饭 is rice, 茶 is tea.','面条'),mc('Which word means “tea”?',['茶','米饭','面条'],'茶 chá, second tone.')]},
+    grammar:{title:'Grammar check',qs:[{k:'ord',q:'Build: “I’d like a bowl of noodles.”',t:['面条','我','一碗','想要'],a:['我','想要','一碗','面条'],why:'我想要 + measure word + food. The measure word 碗 (bowl) comes before the noun.'},mc('How do you ask the price?',['多少钱？','几点？','你好吗？'],'多少钱 literally means “how much money”.')]},
+    reading:{title:'Reading check',qs:[{k:'read',q:'Read the restaurant dialogue. Tap a line to hear it.'},mc('What did Alex order?',['Noodles and tea','Rice and tea','Only noodles'],'一碗面条 and 一杯茶.'),mc('How much was it in total?',['25 kuai','52 kuai','15 kuai'],'二十五 = 25; 一共 = in total.')]}},
+   script:[L(0,'你好！我是李老师。今天我们练习点菜。准备好了吗？','Hi! I’m Teacher Li. Today we’ll practise ordering food. Ready?',['准备好了！','我不知道。'],'准备好了 means “ready”.'),L(1,'“Noodles” 中文怎么说？','How do you say “noodles” in Chinese?',['面条','米饭','茶'],'It starts with miàn…'),L(1,'问价钱的时候，你可以说什么？','What can you say to ask the price?',['多少钱？','几点？','你好吗？'],'duōshao …'),L(2,'好，现在我是服务员。你好，你想吃什么？','OK, now I’m the server. Hi, what would you like to eat?',['我想要一碗面条。','我是面条。','面条想要我。'],'Sentence starter: 我想要…… + 一碗 + food'),L(2,'好的。要喝什么？','Sure. Anything to drink?',['我想要一杯茶。','我想要一碗茶。','不喝什么。'],'Tea comes in a cup: 一杯'),L(2,'还要别的吗？','Anything else?',['不要了。多少钱？','要了多少。','好吃。'],'不要了 = “nothing else”, then ask the price.'),{st:3,z:'一共二十五块。很好！你点菜很清楚。注意“面条”的声调：miàntiáo。',e:'25 kuai in total. Well done, your order was clear. Watch the tones in miàntiáo.',o:['谢谢老师！'],a:0}],
+   fbt:[['Completed the order and answered the drink question.','Pause less between phrases; check the tones in 面条 miàntiáo.'],['Smoother pacing and clearer tones.','Listen to the whole follow-up question before answering.'],['Confident, clear ordering with natural pacing.','Try adding a polite 请 (please).']],
+   task:{t:'A new restaurant',p:'Order one food item and one drink, then ask the price. Speak for about 20 seconds.',ai:['Language use: <span class="zh">我想要</span> + measure word used correctly twice.','Pronunciation: third tone in <span class="zh">想</span> was flat; try a low dip.','Continuity: one long pause before <span class="zh">多少钱</span>.']}}}},
+ hobby:{t:'Hobbies',zh:'爱好',can:'talking about your hobbies',sub:'Say what you like to do, with whom, and ask others.',L:{
+  1:{gram:'我喜欢 + verb · 你喜欢做什么？',readT:'Two friends talking',
+   words:[W('喜欢','xǐhuan','to like','我喜欢看书。','I like reading.'),W('看书','kàn shū','to read (books)','我喜欢看书。','I like reading.'),W('电影','diànyǐng','film, movie','我喜欢看电影。','I like watching films.'),W('电视','diànshì','television','我喜欢看电视。','I like watching TV.'),W('朋友','péngyou','friend','我和朋友看电影。','I watch films with friends.'),W('做','zuò','to do','你喜欢做什么？','What do you like to do?'),W('和','hé','and; with','我和朋友去。','I go with friends.'),W('谁','shéi','who','你和谁去？','Who do you go with?')],
+   dialog:[['Wang','你喜欢做什么？','What do you like to do?'],['Alex','我喜欢看书和看电影。','I like reading and watching films.'],['Wang','你喜欢看什么电影？','What films do you like?'],['Alex','我喜欢看中国电影。你呢？','I like Chinese films. And you?'],['Wang','我很喜欢中国电影。明天我们去看，好吗？','I really like Chinese films. Shall we go tomorrow?']],
+   sets:{vocab:{title:'Vocabulary check',qs:[mc('Listen. What does 电影 mean?',['Film','Television','Book'],'电影 diànyǐng = film. 电视 is TV.','电影'),mc('Which word means “to like”?',['喜欢','看见','认识'],'喜欢 xǐhuan. 看见 = to see, 认识 = to know (a person).')]},
+    grammar:{title:'Grammar check',qs:[{k:'ord',q:'Build: “I like reading.”',t:['看','我','书','喜欢'],a:['我','喜欢','看','书'],why:'我 + 喜欢 + verb + object.'},mc('How do you ask what someone likes to do?',['你喜欢做什么？','你叫什么名字？','你几岁？'],'做什么 = do what.')]},
+    reading:{title:'Reading check',qs:[{k:'read',q:'Read the dialogue. Tap a line to hear it.'},mc('What does Alex like?',['Reading and films','TV and books','Only films'],'看书 and 看电影.'),mc('What will they do tomorrow?',['See a film','Read books','Watch TV'],'明天我们去看 (电影).')]}},
+   script:[L(0,'你好！我是李老师。我们今天说“喜欢”。好吗？','Hi! I’m Teacher Li. Today we’ll talk about what you like. OK?',['好！','不是。'],'好 means “OK”.'),L(1,'“Film” 汉语怎么说？','How do you say “film” in Chinese?',['电影','电视','电脑'],'diàn… yǐng'),L(1,'“I like” 汉语怎么说？','How do you say “I like” in Chinese?',['我喜欢','我想','我是'],'xǐhuan'),L(2,'你喜欢做什么？','What do you like to do?',['我喜欢看书。','我是看书。','书喜欢我。'],'Sentence starter: 我喜欢 + verb'),L(2,'你喜欢看电影吗？','Do you like watching films?',['喜欢。我喜欢看中国电影。','我看电影是。','不电影。'],'Answer with 喜欢 or 不喜欢.'),L(2,'你和谁去看电影？','Who do you go to films with?',['我和朋友去。','朋友是我。','我去和。'],'和 + person = with someone'),{st:3,z:'太好了！谢谢你！',e:'Great! Thank you! (Tip: mind the third tone in xǐhuan.)',o:['谢谢老师！'],a:0}],
+   fbt:[['Said what you like to do and who you go with.','Check the third tone in 喜欢 xǐhuan.'],['Clearer answers with 我喜欢.','Add one more detail, for example which film.'],['Natural answers with good pacing.','Try asking back: 你呢？']],
+   task:{t:'Your weekend',p:'Say two things you like to do and who you do them with. Speak for about 20 seconds.',ai:['Language use: <span class="zh">我喜欢</span> + verb used correctly twice.','Pronunciation: <span class="zh">喜</span> needs a clearer third tone.','Continuity: smooth start; one pause before <span class="zh">朋友</span>.']}},
+  2:{gram:'我喜欢……，也喜欢…… · 因为……所以……',readT:'Meeting a new friend',
+   words:[W('唱歌','chànggē','to sing','我很喜欢唱歌。','I really like singing.'),W('跳舞','tiàowǔ','to dance','她每天跳舞。','She dances every day.'),W('旅游','lǚyóu','to travel','我们一起去旅游吧。','Let’s travel together.'),W('一起','yìqǐ','together','我们一起唱歌吧。','Let’s sing together.'),W('觉得','juéde','to think, to feel','我觉得很有意思。','I think it’s interesting.'),W('因为','yīnwèi','because','因为很有意思，所以我喜欢。','I like it because it’s interesting.'),W('有意思','yǒu yìsi','interesting','跳舞很有意思。','Dancing is interesting.'),W('时间','shíjiān','time','你有时间吗？','Do you have time?')],
+   dialog:[['Wang','你有时间的时候喜欢做什么？','What do you like to do in your free time?'],['Alex','我喜欢唱歌，也喜欢旅游。','I like singing, and I also like travelling.'],['Wang','为什么喜欢旅游？','Why do you like travelling?'],['Alex','因为可以认识新朋友。','Because I can meet new friends.'],['Wang','真好！下次我们一起去吧。','Great! Let’s go together next time.']],
+   sets:{vocab:{title:'Vocabulary check',qs:[mc('Listen. What does 唱歌 mean?',['To sing','To dance','To travel'],'唱歌 chànggē = to sing. 跳舞 = dance, 旅游 = travel.','唱歌'),mc('Which word means “together”?',['一起','觉得','因为'],'一起 yìqǐ.')]},
+    grammar:{title:'Grammar check',qs:[{k:'ord',q:'Build: “I like singing, and I also like travelling.”',t:['也喜欢','我喜欢','旅游。','唱歌，'],a:['我喜欢','唱歌，','也喜欢','旅游。'],why:'也 (also) goes before the verb: 也喜欢.'},mc('Which word gives a reason?',['因为','一起','也'],'因为 = because.')]},
+    reading:{title:'Reading check',qs:[{k:'read',q:'Read the dialogue. Tap a line to hear it.'},mc('What does Alex like?',['Singing and travelling','Dancing and singing','Only travelling'],'唱歌 and 旅游.'),mc('Why does Alex like travelling?',['To meet new friends','It is cheap','For work'],'因为可以认识新朋友.')]}},
+   script:[L(0,'你好！我是李老师。今天我们聊聊爱好。准备好了吗？','Hi! I’m Teacher Li. Today let’s chat about hobbies. Ready?',['准备好了！','我不知道。'],'准备好了 means “ready”.'),L(1,'“Sing” 中文怎么说？','How do you say “sing” in Chinese?',['唱歌','跳舞','旅游'],'chàng…'),L(1,'说原因的时候，可以用哪个词？','Which word can you use to give a reason?',['因为','一起','已经'],'yīnwèi'),L(2,'你有时间的时候喜欢做什么？','What do you like to do in your free time?',['我喜欢唱歌，也喜欢旅游。','我是唱歌。','唱歌喜欢我。'],'我喜欢 + verb，也喜欢……'),L(2,'为什么喜欢旅游？','Why do you like travelling?',['因为可以认识新朋友。','所以旅游。','我旅游了因为。'],'Start with 因为……'),L(2,'下个周末你想做什么？','What do you want to do next weekend?',['我想和朋友一起去唱歌。','我一起想朋友。','唱歌去了。'],'和 + person + 一起 + verb'),{st:3,z:'很好！你说得很清楚。注意“旅游”的声调：lǚyóu。',e:'Very good, you spoke clearly. Watch the tones in lǚyóu.',o:['谢谢老师！'],a:0}],
+   fbt:[['Gave two hobbies and a reason with 因为.','Check the tones in 旅游 lǚyóu.'],['Smoother answers with 也 and 一起.','Add when you do it, for example 周末.'],['Confident answers with natural pacing.','Try asking back: 你呢？']],
+   task:{t:'Meeting a new friend',p:'Tell a new friend about two hobbies and why you like one of them. Speak for about 20 seconds.',ai:['Language use: <span class="zh">因为……所以……</span> used correctly.','Pronunciation: <span class="zh">旅</span> (lǚ) needs the ü sound.','Continuity: one pause before <span class="zh">一起</span>.']}}}},
+ sport:{t:'Sports',zh:'运动',can:'talking about sports',sub:'Say which sports you do, when, and with whom.',L:{
+  1:{gram:'我喜欢 + 跑步 · 你喜欢……吗？',readT:'Weekend plans',
+   words:[W('跑步','pǎobù','to run, jogging','我喜欢跑步。','I like running.'),W('游泳','yóuyǒng','to swim','你喜欢游泳吗？','Do you like swimming?'),W('打球','dǎ qiú','to play ball','我和朋友打球。','I play ball with friends.'),W('星期六','xīngqīliù','Saturday','星期六我去跑步。','I go running on Saturday.'),W('今天','jīntiān','today','今天我去游泳。','I’m going swimming today.'),W('明天','míngtiān','tomorrow','明天我们去打球。','We’ll play ball tomorrow.'),W('喜欢','xǐhuan','to like','我喜欢打球。','I like playing ball.'),W('和','hé','and; with','我和朋友去。','I go with friends.')],
+   dialog:[['Wang','你喜欢跑步吗？','Do you like running?'],['Alex','喜欢。我星期六去跑步。','Yes. I go running on Saturdays.'],['Wang','你喜欢游泳吗？','Do you like swimming?'],['Alex','不喜欢。我喜欢打球。','No. I like playing ball.'],['Wang','明天我们去打球，好吗？','Shall we play ball tomorrow?']],
+   sets:{vocab:{title:'Vocabulary check',qs:[mc('Listen. What does 游泳 mean?',['To swim','To run','To play ball'],'游泳 yóuyǒng = to swim. 跑步 = run.','游泳'),mc('Which word means “to run”?',['跑步','游泳','打球'],'跑步 pǎobù.')]},
+    grammar:{title:'Grammar check',qs:[{k:'ord',q:'Build: “I like running.”',t:['跑步','我','喜欢'],a:['我','喜欢','跑步'],why:'我 + 喜欢 + activity.'},mc('How do you ask “Do you like swimming?”',['你喜欢游泳吗？','你游泳是？','游泳喜欢吗你？'],'Add 吗 at the end to make a yes/no question.')]},
+    reading:{title:'Reading check',qs:[{k:'read',q:'Read the dialogue. Tap a line to hear it.'},mc('When does Alex go running?',['Saturday','Today','Sunday'],'星期六 = Saturday.'),mc('What does Alex like?',['Playing ball','Swimming','Watching TV'],'我喜欢打球.')]}},
+   script:[L(0,'你好！我是李老师。今天我们说跑步和游泳。好吗？','Hi! I’m Teacher Li. Today we’ll talk about running and swimming. OK?',['好！','不是。'],'好 means “OK”.'),L(1,'“Swim” 汉语怎么说？','How do you say “swim” in Chinese?',['游泳','跑步','打球'],'yóu…'),L(1,'“Saturday” 汉语怎么说？','How do you say “Saturday” in Chinese?',['星期六','星期一','六点'],'星期 + 六'),L(2,'你喜欢跑步吗？','Do you like running?',['喜欢。我喜欢跑步。','跑步是我。','我跑步喜欢吗？'],'Answer with 喜欢 or 不喜欢.'),L(2,'你星期几去跑步？','Which day do you go running?',['我星期六去跑步。','星期跑步六。','我是星期六。'],'我 + 星期六 + 去 + 跑步'),L(2,'你和谁去？','Who do you go with?',['我和朋友去。','朋友和去。','我是朋友。'],'和 + person = with someone'),{st:3,z:'太好了！谢谢你！',e:'Great! Thank you! (Tip: mind the third tone in pǎobù.)',o:['谢谢老师！'],a:0}],
+   fbt:[['Said what you like and when you do it.','Check the tones in 跑步 pǎobù.'],['Clearer answers with days of the week.','Add who you go with: 和朋友.'],['Clear, confident answers.','Try asking back: 你呢？']],
+   task:{t:'Your week',p:'Say one sport you like, which day you do it and who you go with. Speak for about 20 seconds.',ai:['Language use: <span class="zh">我星期六去跑步</span>: correct word order.','Pronunciation: <span class="zh">跑</span> needs a clearer third tone.','Continuity: one pause before <span class="zh">朋友</span>.']}},
+  2:{gram:'你喜欢什么运动？ · 每个星期 + verb + 两次',readT:'Joining a club',
+   words:[W('运动','yùndòng','sport, exercise','你喜欢什么运动？','What sports do you like?'),W('踢足球','tī zúqiú','to play football (soccer)','我每个星期踢足球。','I play football every week.'),W('打篮球','dǎ lánqiú','to play basketball','我们一起打篮球吧。','Let’s play basketball together.'),W('游泳','yóuyǒng','to swim','我每天游泳。','I swim every day.'),W('每天','měitiān','every day','我每天跑步。','I run every day.'),W('身体','shēntǐ','body, health','运动对身体很好。','Exercise is good for your health.'),W('两次','liǎng cì','twice','我一个星期游两次泳。','I swim twice a week.')],
+   dialog:[['Wang','你喜欢什么运动？','What sports do you like?'],['Alex','我喜欢踢足球，也喜欢游泳。','I like football, and I also like swimming.'],['Wang','你每天运动吗？','Do you exercise every day?'],['Alex','不是每天。我每个星期踢两次足球。','Not every day. I play football twice a week.'],['Wang','运动对身体很好。我们一起去打篮球吧！','Exercise is good for you. Let’s play basketball together!']],
+   sets:{vocab:{title:'Vocabulary check',qs:[mc('Listen. What does 足球 mean?',['Football (soccer)','Basketball','Swimming'],'足球 zúqiú = football. 篮球 = basketball.','足球'),mc('Which word means “every day”?',['每天','今天','明天'],'每天 měitiān.')]},
+    grammar:{title:'Grammar check',qs:[{k:'ord',q:'Build: “I play football twice a week.”',t:['踢两次足球。','我','每个星期'],a:['我','每个星期','踢两次足球。'],why:'Time (每个星期) comes before the verb; 两次 (twice) comes after it.'},mc('Ask “What sport do you like?”',['你喜欢什么运动？','你运动什么喜欢？','什么你喜欢运动？'],'Question words stay where the answer goes: 你喜欢什么运动？')]},
+    reading:{title:'Reading check',qs:[{k:'read',q:'Read the dialogue. Tap a line to hear it.'},mc('How often does Alex play football?',['Twice a week','Every day','Once a month'],'每个星期踢两次.'),mc('What does Wang suggest?',['Playing basketball together','Swimming','Running'],'一起去打篮球吧.')]}},
+   script:[L(0,'你好！我是李老师。今天我们聊聊运动。准备好了吗？','Hi! I’m Teacher Li. Today let’s chat about sports. Ready?',['准备好了！','我不知道。'],'准备好了 means “ready”.'),L(1,'“Football” 中文怎么说？','How do you say “football” in Chinese?',['足球','篮球','游泳'],'zú…'),L(1,'“Every day” 中文怎么说？','How do you say “every day” in Chinese?',['每天','今天','明天'],'měi…'),L(2,'你喜欢什么运动？','What sports do you like?',['我喜欢踢足球，也喜欢游泳。','运动是我。','我什么运动。'],'我喜欢 + sport，也喜欢……'),L(2,'你每天运动吗？','Do you exercise every day?',['不是每天。我每个星期踢两次。','我每天是。','运动吗每天。'],'每个星期 + verb + 两次'),L(2,'为什么喜欢运动？','Why do you like sports?',['因为运动对身体很好。','所以身体。','身体运动好因为。'],'Start with 因为……'),{st:3,z:'很好！你说得很清楚。注意“足球”的声调：zúqiú。',e:'Very good, you spoke clearly. Watch the tones in zúqiú.',o:['谢谢老师！'],a:0}],
+   fbt:[['Named two sports and how often you play.','Check the tones in 足球 zúqiú.'],['Smoother use of 每个星期 and 次.','Give a reason with 因为.'],['Confident answers with natural pacing.','Try asking back: 你呢？']],
+   task:{t:'Joining a sports club',p:'Tell the club which sports you play, how often, and why. Speak for about 20 seconds.',ai:['Language use: <span class="zh">每个星期踢两次</span> used correctly.','Pronunciation: <span class="zh">足球</span> needs two rising tones.','Continuity: one pause before <span class="zh">因为</span>.']}}}},
+ shop:{t:'Shopping',zh:'购物',soon:1,sub:'Ask for sizes and prices, and pay.'},
+ travel:{t:'Asking directions',zh:'问路',soon:1,sub:'Ask where places are and understand simple directions.'}};
+const TOPIC_IDS=Object.keys(TOPICS),BUILT=TOPIC_IDS.filter(k=>!TOPICS[k].soon);
+// Pinyin for HSK 1 content: words first (longest match), then single characters.
+const PYW=Object.fromEntries(('你好:nǐ hǎo|你好吗:nǐ hǎo ma|我:wǒ|你:nǐ|是:shì|李老师:Lǐ lǎoshī|老师:lǎoshī|我们:wǒmen|今天:jīntiān|明天:míngtiān|说:shuō|吃饭:chī fàn|好吗:hǎo ma|好:hǎo|不是:bú shì|汉语:Hànyǔ|怎么:zěnme|米饭:mǐfàn|茶:chá|水:shuǐ|多少钱:duōshao qián|几点:jǐ diǎn|现在:xiànzài|在:zài|饭店:fàndiàn|工作:gōngzuò|想:xiǎng|吃:chī|喝:hē|什么:shénme|不:bù|不想:bù xiǎng|不喝:bù hē|苹果:píngguǒ|吗:ma|十:shí|块:kuài|钱:qián|太好了:tài hǎo le|谢谢:xièxie|谢谢你:xièxie nǐ|喜欢:xǐhuan|不喜欢:bù xǐhuan|看书:kàn shū|看:kàn|书:shū|电影:diànyǐng|电视:diànshì|电脑:diànnǎo|和:hé|中国:Zhōngguó|呢:ne|很:hěn|去:qù|做:zuò|谁:shéi|朋友:péngyou|看见:kànjiàn|认识:rènshi|叫:jiào|名字:míngzi|几岁:jǐ suì|几:jǐ|跑步:pǎobù|游泳:yóuyǒng|打球:dǎ qiú|星期:xīngqī|星期六:xīngqīliù|星期一:xīngqīyī|星期几:xīngqī jǐ|六点:liù diǎn|一:yī|六:liù|请:qǐng|的:de|了:le|他:tā|她:tā|有:yǒu|没有:méiyǒu|来:lái|个:gè|人:rén|这:zhè|那:nà|大:dà|小:xiǎo|对:duì|上:shàng|下:xià|家:jiā|学习:xuéxí|喜:xǐ|跑:pǎo|欢:huan|游:yóu|泳:yǒng|步:bù|球:qiú|打:dǎ|星:xīng|期:qī|电:diàn|影:yǐng|视:shì|米:mǐ|饭:fàn|苹:píng|果:guǒ|友:you|朋:péng').split('|').map(s=>s.split(':')));
+const pySeg=s=>{const out=[];let i=0;while(i<s.length){if(!/[一-鿿]/.test(s[i])){let j=i;while(j<s.length&&!/[一-鿿]/.test(s[j]))j++;out.push([s.slice(i,j)]);i=j;continue}let k=Math.min(4,s.length-i);for(;k>0;k--){const w=s.slice(i,i+k);if(PYW[w]){out.push([w,PYW[w]]);break}}if(!k){out.push([s[i],'?']);k=1}i+=k}return out};
+let T,DECK,DICT,DIALOG,SETS,SCRIPT,FBT,TRACKS;
+const STROKES={'米':6,'饭':7,'面':9,'条':7,'茶':9,'一':1,'碗':13,'杯':8,'多':6,'少':4,'钱':10,'粉':10,'吃':6,'喝':12,'服':8,'务':5,'员':7,'共':6,'块':7};
+const plain=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s/g,'').toLowerCase();
+
+
+const PLACE=[{q:'What does 你好 mean?',o:['Hello','Thank you','Goodbye'],a:0},{q:'Which is the number 25?',o:['二十五','十二','五十二'],a:0},{q:'What does 我想要一杯茶 mean?',o:['I’d like a cup of tea','I’m drinking tea','The tea is expensive'],a:0}];
+const STAGES=['Warm-up','Knowledge activation','Communicative practice','Feedback'];
+const DIMS=['Task completion','Fluency','Comprehension & interaction','Language use & intelligibility'];
+const SCORES=[[4,2,3,2],[2,3,2,3],[4,3,3,4]];
+const FEED=[{id:'a',n:'Ana',i:'AK',c:'STUDENTS',t:'met all four speaking criteria in Ordering food.'},{id:'j',n:'Jon',i:'JT',c:'BUSINESS',t:'booked a call with a familiar tutor.'},{id:'m',n:'Mei',i:'ML',c:'HERITAGE',t:'finished three readiness checks on the train.'},{id:'k',n:'Leo',i:'LW',c:'KIDS',t:'raised his confidence from 2 to 4.'}];
+
+const MIS=[
+ {id:'level',t:'Find your level',d:'Self-assessment and placement check',go:'start',h:'ob'},
+ {id:'prep',t:'Finish the 3 readiness checks',d:'Path → vocabulary, grammar, reading',go:'path',h:'prep'},
+ {id:'call',t:'Talk with a tutor for 15 minutes',d:'Book → Talk now (simulated call)',go:'practice',h:'talk'},
+ {id:'task',t:'Try the optional speaking task',d:'Record it, or skip it',go:'path',h:'step4'},
+ {id:'cards',t:'Review 3 flashcards',d:'Reveal, then rate how well you knew it',go:'cards',h:'flash'},
+ {id:'book',t:'Book a scheduled call',d:'Book → Schedule · pick a topic and a tutor',go:'practice',h:'book'}];
+
+const NOTES={
+ start:{n:'Stages 1–2 · Placement',t:'Placement and module choice',need:'Learners arrive with different levels; the same speaking task can overload a beginner and under-challenge an experienced learner.',st:'A self-assessment plus a short placement check recommends an HSK-aligned level. The learner then chooses a topic within it (autonomy).',ui:['One question per screen, large answer targets','The result explains why the level was recommended','Below HSK 2: pinyin over all practice Chinese and HSK 1 words only','Topic choice stays with the learner'],ref:'Report: Cognitive load (A); §2 Table 1; §3 Table 2, stages 1–2'},
+ home:{n:'Screen 01',t:'Integrated study dashboard',need:'Busy adults study in short, interrupted sessions and need to pick up where they left off.',st:'Shows the current module, the next step in the learning cycle and speaking criteria met so far, supporting monitoring and control (self-regulated learning).',ui:['One red primary action: Continue','Tiles open each practice mode','Avatar opens the shared learning profile'],ref:'Report: Context analysis; Self-regulated learning; §3'},
+ path:{n:'Screen 02',t:'Module path',need:'Listening, recalling words and building a reply at the same time is demanding for beginners.',st:'Simple-to-complex sequence: vocabulary → grammar → reading → live call → optional independent speaking task. The call unlocks only after preparation.',ui:['Locked steps say what unlocks them','Checks have no pass mark; every answer is explained','Missed questions are saved for review'],ref:'Report: Cognitive load (B); §2 module structure; §3 Table 2, stages 3–7'},
+ check:{n:'Stage 3 · Preparation',t:'Readiness checks',need:'Learners need the language ready before a live conversation (pre-training).',st:'Short segmented checks after vocabulary, grammar and reading encourage active processing. There is no accuracy threshold; explanations follow every answer.',ui:['Progress bar shows check length','Audio on every Chinese prompt','Wrong answers are saved to Cards for later review'],ref:'Report §3; §4 (Mayer, 2021)'},
+ cards:{n:'Screen 03',t:'Flashcards and dictionary',need:'Module vocabulary fades if it is not reviewed before and after the call.',st:'Spaced repetition: the learner rates recall and the next review is scheduled. Missed check questions return here (monitoring and control).',ui:['Characters first, then pinyin and English on reveal','Audio on every word and example','Stroke-order grids for writing'],ref:'Report: Self-regulated learning; Proposed learning experience'},
+ practice:{n:'Screen 04',t:'Book: calls and feedback',need:'Learners rarely find a speaking partner on the topic they have just studied, and need to see what they have booked and what tutors said.',st:'Talk now matches a prepared learner with any tutor online for a 15-minute call; Schedule books a chosen tutor as a paid call. Upcoming calls show day, time, length, payment and preparation status; past calls keep each tutor form for review (monitoring).',ui:['Upcoming call: day, start–end time, 15 min, payment, preparation status','Past calls expand to the four dimensions, strength and area to improve','How booking works: five steps with the price; pricing pop-up one tap away'],ref:'Report: Learning problem 2; §4 tutor system'},
+ booking:{n:'Screen 05',t:'Scheduled call booking',need:'Some learners want a familiar tutor or a fixed time.',st:'Booking can happen before preparation is complete, but entering the call still requires it. The topic is chosen in the pop-up before booking and can be changed here.',ui:['Topic chosen first: a prepared chapter or the learner’s own','Six tutors with city, rating, specialty and open times','Fixed 15-minute call; the $5.00 price is on the confirm button','Date, time and topic on one screen','Time zone beside the times','Confirmation repeats the preparation rule'],ref:'Report §3–4 (on-demand vs scheduled)'},
+ call:{n:'Stage 5 · Live practice',t:'15-minute tutor call',need:'Learners must respond when the conversation changes, not only repeat model lines (transfer).',st:'Task-based role-play in four phases. When the learner is stuck, the tutor offers a sentence starter rather than the answer (scaffolding within the ZPD).',ui:['Phase bar mirrors the session plan','Hint gives a starter and is logged','English gloss under each tutor line'],ref:'Report: Sociocultural theory; §4 Table 3'},
+ feedback:{n:'Stage 6 · Assessment',t:'Tutor form, confidence and AI feedback',need:'Learners get little feedback on what to improve (learning problem 3).',st:'Four dimensions scored 1–5, each must reach 3, cumulatively across calls. Confidence is recorded separately. AI feedback on the recording is supplementary.',ui:['Met / not yet per dimension, never an average','One strength and one area to improve','AI note states it does not decide completion'],ref:'Report §5, Tables 4, 5 and 7'},
+ topics:{n:'Screen 02a',t:'Topic library',need:'Adults study for different reasons (meals, hobbies, sport) and lose motivation when the topic is fixed.',st:'Learners can leave a module at any time, choose another topic at their level and see the progress of each topic (autonomy; monitoring in self-regulated learning).',ui:['Each topic shows checks, calls, criteria and a percentage','The current topic is marked','Topics not built yet say “Coming soon”'],ref:'Report: Self-regulated learning; SDT autonomy; §3 Table 2, stage 2'},
+ pricing:{n:'Pricing pop-up',t:'Free minutes and call time',need:'Learners must know what a call costs before committing, without a price list interrupting study.',st:'Pricing appears in a pop-up at two moments: before the first call (60 free minutes) and after every call (minutes left, option to add time). The price is always shown before payment.',ui:['Free minutes shown as calls as well as minutes','$5.00 per 15-minute call, $20 per hour','“Not now” is always available; payment is simulated'],ref:'Report §8.7 pricing; §4 tutor system'},
+ profile:{n:'Shared learning profile',t:'Shared learning profile',need:'Learners who meet different tutors should not have to re-explain their level and progress.',st:'One profile, updated after preparation, calls and tasks, gives each tutor what is relevant to instruction only.',ui:['Criteria met across calls','Latest tutor feedback','Privacy line: instructional data only'],ref:'Report §6 Table 6'}};
+
+const days=[...Array(5)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i+1);return {m:d.toLocaleString('en-US',{month:'short'}),d:d.getDate(),w:d.toLocaleString('en-US',{weekday:'short'})}});
+const TUTORS=[
+ {n:'Claire Su',city:'New York',r:'4.9',tag:'Certified CFL tutor · beginners',ini:'CS',col:'#1d5a72',t:[0,1,2,3,4,5]},
+ {n:'Wang Mei',city:'Beijing',r:'4.8',tag:'HSK exam coach · tones',ini:'WM',col:'#b8322b',t:[0,2,3,5]},
+ {n:'David Liu',city:'Toronto',r:'4.9',tag:'Conversation · travel Chinese',ini:'DL',col:'#7d5d14',t:[1,2,4]},
+ {n:'Zhao Lin',city:'Chengdu',r:'4.7',tag:'Patient with beginners · pinyin',ini:'ZL',col:'#5b4a8a',t:[0,1,3,4]},
+ {n:'Sophia Huang',city:'Vancouver',r:'4.8',tag:'Heritage learners · daily life',ini:'SH',col:'#2f6b4f',t:[2,3,5]},
+ {n:'Chen Hao',city:'Shanghai',r:'4.6',tag:'Business Mandarin · sports',ini:'CH',col:'#8c1d4a',t:[1,4,5]}];
+const TIMES=['9:30 AM','10:00 AM','11:30 AM','1:00 PM','2:30 PM','4:00 PM'];
+const fresh=()=>{const s={tab:'start',ob:{s:0,qi:0,sc:0,self:null,lv:null},lvl:null,cur:'food',mods:Object.fromEntries(BUILT.map(k=>[k,{prep:[false,false,false],calls:[],tasks:0}])),seenFree:false,paidMin:0,bookings:[],openFb:null,xp:320,due:18,freeMin:60,spent:0,saved:46,min:4,missed:[],rev:0,card:0,flip:false,call:null,cheered:new Set(),chip:null,q:'',bk:{d:1,t:1,tu:0,topic:'Ordering food'},callTopic:null,plan:false,hint:null,play:null,line:-1,savedW:new Set(),done:new Set(),inCall:false};Object.defineProperties(s,{prep:{get(){return this.mods[this.cur].prep}},calls:{get(){return this.mods[this.cur].calls}},tasks:{get(){return this.mods[this.cur].tasks},set(v){this.mods[this.cur].tasks=v}}});return s};
+const SAVE_KEY='cli-app-state-v1',KEEP=['tab','ob','lvl','cur','mods','seenFree','paidMin','bookings','xp','due','freeMin','spent','saved','min','missed','rev','card','call','chip','bk'],SETK=['cheered','savedW','done'];
+function saveState(){try{const o={};KEEP.forEach(k=>o[k]=S[k]);SETK.forEach(k=>o[k]=[...S[k]]);if(o.tab==='booking')o.tab='practice';localStorage.setItem(SAVE_KEY,JSON.stringify(o))}catch(e){}}
+function loadState(){const s=fresh();try{const o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(o){KEEP.forEach(k=>{if(k in o){if(k==='mods')Object.assign(s.mods,o.mods);else s[k]=o[k]}});SETK.forEach(k=>{if(Array.isArray(o[k]))s[k]=new Set(o[k])})}}catch(e){}return s}
+let S=loadState(),A=null,SH=null,C=null,POP=null,lastTab='',trackT=null,callT=null,recT=null;
+
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function toast(t){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>toastEl.classList.remove('on'),2400)}
+function win(id){if(S.done.has(id))return;S.done.add(id);if(S.hint===id)S.hint=null;const m=MIS.find(x=>x.id===id);renderSide()}
+const hl=k=>{if(!S.hint)return '';const h=MIS.find(m=>m.id===S.hint).h;if(h==='prep')return k==='step'+S.prep.indexOf(false)?' pulse':'';return h===k?' pulse':''};
+const prepDone=()=>S.prep.every(Boolean);
+const M=k=>S.mods[k||S.cur];
+const best=(m=M())=>DIMS.map((_,i)=>Math.max(0,...m.calls.map(c=>c.sc[i])));
+const metAll=(m=M())=>m.calls.length&&best(m).every(v=>v>=3);
+const complete=(m=M())=>m.prep.every(Boolean)&&metAll(m);
+const pct=(m=M())=>complete(m)?100:Math.round((m.prep.filter(Boolean).length+(m.calls.length?1:0)+(m.tasks?1:0))/6*100);
+const lvName=l=>l===1?'Beginner':'Elementary';
+function load(){const tp=TOPICS[S.cur],c=tp.L[S.lvl===1?1:2];T=Object.assign({},tp,c);DICT=c.words;DECK=c.words.slice(0,6);DIALOG=c.dialog;SETS=c.sets;SCRIPT=c.script;FBT=c.fbt;
+ TRACKS=[{id:'t1',t:tp.t+' · Reading dialogue',m:'Module audio with sentence replay',len:'01:10',ls:DIALOG.map(d=>[d[1],d[2]])},{id:'t2',t:tp.t+' · Word examples',m:'Slow audio for review',len:'01:30',ls:c.words.map(w=>[w.x,w.xe])}];
+ if(S.card>=DECK.length)S.card=0}
+// Pinyin over every Chinese line for learners below HSK 2
+const PY_BELOW=2;
+function pyAll(root){if(!S.lvl||S.lvl>=PY_BELOW)return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/[一-鿿]/.test(n.nodeValue)&&!n.parentElement.closest('.logo,ruby,rt,option,select,[data-nopy]')?1:2});const ns=[];while(tw.nextNode())ns.push(tw.currentNode);
+ for(const n of ns){const f=document.createDocumentFragment();for(const [w,p] of pySeg(n.nodeValue)){if(!p){f.appendChild(document.createTextNode(w));continue}const r=document.createElement('ruby');r.textContent=w;const rt=document.createElement('rt');rt.textContent=p==='?'?'':p;if(p==='?')console.warn('no pinyin',w);r.appendChild(rt);f.appendChild(r)}n.parentNode.replaceChild(f,n)}}
+const RATE=20,CALL=15,usd=x=>'$'+x.toFixed(2),PRICE=CALL*RATE/60,PACKS=[15,60,120];
+// feedback lines carry their own pinyin (e.g. 跑步 pǎobù), so skip ruby there
+const fbZh=t=>t.replace(/([一-鿿]+)(?=\s+[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü])/g,'<span class="zh" data-nopy>$1</span>').replace(/([一-鿿]+)(?![^<]*<\/span>)/g,'<span class="zh">$1</span>');
+const prepped=k=>M(k).prep.every(Boolean),anyPrep=()=>BUILT.some(prepped);
+const prepOf=t=>{const k=BUILT.find(k=>TOPICS[k].t===t)||S.cur;return M(k).prep.filter(Boolean).length};
+const endTime=t=>{const [h,m]=TIMES[t].split(/[: ]/);let mm=+m+15,hh=+h;if(mm>=60){mm-=60;hh++}return hh+':'+String(mm).padStart(2,'0')+' '+TIMES[t].slice(-2)};
+const paidTxt=b=>b.mins?'Paid with 15 bought minutes':usd(b.paid)+' paid';
+const src=()=>S.freeMin>=CALL?'free':S.paidMin>=CALL?'paid':'charge';
+const talkPrice=()=>({free:'Free · uses 15 of your free minutes',paid:'Uses 15 of your call minutes',charge:usd(PRICE)+' per 15-minute call'})[src()];
+const nextUp=()=>!S.prep[0]?'Next up: vocabulary check.':!S.prep[1]?'Next up: grammar check.':!S.prep[2]?'Next up: reading check.':!S.calls.length?'Ready for a 15-minute tutor call.':complete()?'Module complete. Try the next topic.':S.tasks<S.calls.length?'Call again, or try the optional speaking task.':'Practise, then call again to meet the remaining criteria.';
+
+const top=()=>`<div class="top"><div class="logo"><span class="zh">言</span><span>CLI</span></div><button class="av" data-a="profile" aria-label="Open learning profile">AL</button></div>`;
+function ring(p){const r=30,c=2*Math.PI*r;return `<svg width="76" height="76" viewBox="0 0 76 76" aria-label="${p}% complete" style="flex:none"><circle cx="38" cy="38" r="${r}" fill="none" stroke="#e6ded3" stroke-width="8"/><circle cx="38" cy="38" r="${r}" fill="none" stroke="#1d5a72" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 38 38)" style="transition:stroke-dasharray .5s"/><text x="38" y="43" text-anchor="middle" font-family="Jost" font-weight="700" font-size="15" fill="#1d5a72">${p}%</text></svg>`}
+const dots=v=>`<span class="dots" aria-label="${v} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=v?'on':''}"></i>`).join('')}</span>`;
+
+const R={
+start:()=>{const o=S.ob;
+ if(o.s===0)return `<div class="ob${hl('ob')}">${top()}<h2 class="h">Welcome to CLI</h2><p class="sub">Let’s find the right place to start. It takes about a minute.</p><div class="lab">How much Mandarin do you know?</div>
+ ${['I’m completely new','I know some basics','I can hold simple conversations','I’m not sure'].map((t,i)=>`<button class="opt" data-a="self" data-v="${i}">${t}</button>`).join('')}
+ <p class="m" style="margin-top:6px">Next, three quick questions check your answer.</p><button class="btn ghost" style="margin-top:8px" data-a="skip">Skip for the demo</button></div>`;
+ if(o.s===1){const q=PLACE[o.qi];return `${top()}<div class="lab">Placement check · ${o.qi+1} of 3</div><div class="prog">${PLACE.map((_,i)=>`<i class="${i<=o.qi?'on':''}"></i>`).join('')}</div><h2 class="h" style="font-size:24px">${q.q.replace(/([一-鿿]+)/g,'<span class="zh">$1</span>')}</h2>${q.o.map((t,i)=>`<button class="opt" data-a="place" data-v="${i}"><span class="${hasZh(t)?'zh':''}">${t}</span></button>`).join('')}<p class="m">No feedback here: this only sets your starting level.</p>`}
+ const rec=o.sc>=2?2:1,lv=o.lv||rec;return `${top()}<div class="lab">Your result</div><h2 class="h">HSK ${lv} · ${lvName(lv)}</h2><p class="sub">You answered ${o.sc} of 3 correctly${o.self!==null?' and described yourself as “'+['completely new','knowing some basics','holding simple conversations','not sure'][o.self]+'”':''}. ${rec===2?'You know greetings and numbers, so Level 2 topics fit.':'Level 1 is recommended.'}</p>
+ <div class="lab">Level</div><div class="chips" style="margin-bottom:6px">${[1,2].map(l=>`<button class="chip t${lv===l?' on':''}" data-a="setlv" data-v="${l}">HSK ${l}${l===rec?' · recommended':''}</button>`).join('')}</div>
+ <p class="m" style="margin:0 0 12px">${lv<PY_BELOW?'Below HSK 2: every Chinese line in practice shows pinyin, and words come from the HSK 1 list.':'Pinyin appears on flashcards and in the dictionary; practice shows characters.'}</p>
+ <div class="lab">Choose a topic</div>${TOPIC_IDS.map(k=>{const t=TOPICS[k];return `<button class="step" data-a="${t.soon?'soon':'pick'}" data-v="${k}" ${t.soon?'style="opacity:.55"':''}><span class="dot ${t.soon?'':'open'}">${t.soon?'·':ic('check')}</span><span><span class="t" style="display:block;font-size:14px">${t.t} <span class="zh" data-nopy>${t.zh}</span></span><span class="m">${t.soon?'Coming later in the prototype':t.sub}</span></span>${k==='food'?'<span class="pill">Recommended</span>':''}</button>`}).join('')}`},
+
+home:()=>`${top()}<h2 class="h">Today at CLI</h2><p class="sub">Prepare in short sessions, then use it in a live conversation.</p>
+<div class="c"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><div class="lab">HSK ${S.lvl||2} · ${lvName(S.lvl)}</div><div class="t">Module: ${T.t} <span class="zh" data-nopy>${T.zh}</span></div><div class="m">${nextUp()}</div></div>${ring(pct())}</div>
+<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--aline);margin-top:12px;padding-top:12px"><button class="btn${hl('prep')?' pulse':''}" data-a="cont">Continue</button><span class="pill">7 day streak</span></div></div>
+${S.calls.length?`<button class="c" data-a="profile" style="width:100%;text-align:left;border-left:3px solid var(--teal)"><div class="lab" style="color:var(--teal)">Speaking criteria</div><div class="t">${best().filter(v=>v>=3).length} of 4 met${complete()?' · module complete':''}</div><div class="m">${DIMS.map((d,i)=>`${best()[i]>=3?'✓':'○'} ${d}`).join(' · ')}</div></button>`:''}
+${S.call?`<div class="c" style="border-left:3px solid var(--red)"><div class="lab">Upcoming call${S.bookings.length>1?'s · '+S.bookings.length:''}</div><div class="t">${S.call.tutor} · ${days[S.call.d].w} ${days[S.call.d].m} ${days[S.call.d].d}, ${TIMES[S.call.t]}</div><div class="m">${esc(S.call.topic)} · 15 min · ${paidTxt(S.call)} · ${prepOf(S.call.topic)>=3?'preparation done':'finish preparation to join'}</div></div>`:''}
+<div class="g2"><button class="stat" data-a="go" data-v="cards"><b style="color:var(--red)">${S.due}</b><span>flashcards due today</span></button><button class="stat" data-a="go" data-v="cards"><b style="color:var(--teal)">${S.missed.length}</b><span>missed questions to review</span></button>
+<button class="stat" data-a="go" data-v="practice"><b style="color:#8c1d4a">${S.freeMin+S.paidMin}</b><span>call minutes left · ${S.freeMin} free${S.paidMin?' · '+S.paidMin+' bought':''}</span></button><button class="stat" data-a="go" data-v="cards"><b style="color:var(--gold)">${S.saved}</b><span>saved words in review</span></button></div>
+<div class="c"><div class="lab">Daily goal</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="t">25 focused minutes</div><div class="m">${Math.min(S.min,25)} of 25 done · prepare, call, then record.</div></div><button class="btn ghost" style="padding:8px 14px" data-a="plan">${ic('glass')} Plan</button></div><div class="bar"><i style="width:${Math.min(100,S.min/25*100)}%"></i></div>
+${S.plan?`<div style="margin-top:10px;display:grid;gap:6px;font-size:13px">${[['Readiness checks','8 min','path',prepDone()],['Tutor call','15 min','practice',S.calls.length>0],['Speaking task (optional)','5 min','path',S.tasks>0]].map(([a,b,g,ok])=>`<button class="res" style="grid-template-columns:24px 1fr auto;min-height:44px" data-a="go" data-v="${g}"><span style="color:${ok?'var(--teal)':'#c9bfb2'}">${ic('check')}</span><span>${a}</span><span class="m">${b}</span></button>`).join('')}</div>`:''}</div>
+<div class="c"><div class="lab">Community feed</div>
+<div class="chips">${['KIDS','STUDENTS','BUSINESS','HERITAGE'].map((c,i)=>`<button class="chip${i%2?' t':''}${S.chip===c?' on':''}" data-a="chip" data-v="${c}">${c}</button>`).join('')}</div>
+${FEED.filter(f=>!S.chip||f.c===S.chip).map(f=>`<div class="feed"><span class="ini" style="${f.id==='j'?'background:var(--teal)':''}">${f.i}</span><span style="font-size:13px"><b>${f.n}</b> <span class="m">${f.t}</span></span><button class="heart${S.cheered.has(f.id)?' on':''}" data-a="cheer" data-v="${f.id}" aria-label="Cheer ${f.n}">${ic('heart')}${S.cheered.has(f.id)?'Cheered':'Cheer'}</button></div>`).join('')}</div>`,
+
+path:()=>{const lockedCall=!prepDone(),taskOpen=S.tasks<S.calls.length;
+ const st=[['Vocabulary',`<span class="zh">${DICT.slice(0,3).map(w=>w.h).join(' · ')}</span> + check`,S.prep[0]?'done':'open'],['Grammar',`<span class="zh">${T.gram}</span> + check`,S.prep[1]?'done':'open'],['Reading',T.readT+' + check',S.prep[2]?'done':'open'],['Live speaking call',lockedCall?'Unlocks after steps 1–3':S.calls.length?`${S.calls.length} call${S.calls.length>1?'s':''} · ${best().filter(v=>v>=3).length} of 4 criteria met`:'15 minutes with a tutor',complete()?'done':lockedCall?'locked':'open'],['Speaking task (optional)',S.calls.length?(taskOpen?'Record: '+T.task.t:'Submitted · AI feedback ready'):'Unlocks after a call',S.calls.length&&!taskOpen?'done':taskOpen?'open':'locked']];
+ return `${top()}<button class="linkb" data-a="go" data-v="topics" style="margin-bottom:6px">${ic('back')} All topics</button><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><h2 class="h">${T.t} <span class="zh" data-nopy style="font-size:.7em;color:var(--teal)">${T.zh}</span></h2><span class="pill" style="margin-bottom:10px">${S.xp.toLocaleString()} XP</span></div><p class="sub">${T.sub} · HSK ${S.lvl||2}</p>
+ ${st.map((s,i)=>`<button class="step${hl('step'+i)}" data-a="step" data-v="${i}"><span class="dot ${s[2]}">${s[2]==='done'?ic('check'):i+1}</span><span><span class="t" style="display:block;font-size:14px">${s[0]}</span><span class="m">${s[1]}</span></span>${s[2]==='done'?'<span class="pill" style="background:#e0ecf0;color:var(--teal)">Done</span>':s[2]==='locked'?'<span class="pill">Locked</span>':'<span class="btn ghost" style="padding:6px 14px;min-height:0;font-size:13px">Start</span>'}</button>`).join('')}
+ <div class="dark"><div class="lab">Review list</div><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="font-size:15px;line-height:1.35">${S.missed.length?S.missed.length+' missed question'+(S.missed.length>1?'s':'')+' saved. Review them in Cards.':'Questions you miss in checks are saved here for later review.'}</b><span style="color:#e6b94b">${ic('glass')}</span></div></div>
+ <div class="lab" style="margin-top:14px">Module audio</div>
+${TRACKS.map(t=>`<div class="c"><div class="trk"><button class="play${S.play===t.id?' on':''}" data-a="play" data-v="${t.id}" aria-label="${S.play===t.id?'Pause':'Play'} ${t.t}">${ic(S.play===t.id?'pause':'play')}</button><div><div class="t" style="font-size:14px">${t.t}</div><div class="m">${t.m}</div></div><b style="font-size:13px">${t.len}</b></div>
+${S.play===t.id?`<div class="bar"><i style="width:${(S.line+1)/t.ls.length*100}%"></i></div><div class="lines">${t.ls.map((l,i)=>`<p class="${i===S.line?'on':''}"><span class="zh">${l[0]}</span><small>${l[1]}</small></p>`).join('')}</div>`:''}</div>`).join('')}`},
+
+topics:()=>`${top()}<h2 class="h">Topics</h2><p class="sub">Leave a module any time and pick another topic at HSK ${S.lvl||2}. Your progress in each topic is kept.</p>
+${TOPIC_IDS.map(k=>{const t=TOPICS[k];if(t.soon)return `<button class="step" data-a="soon" style="opacity:.6"><span class="dot">·</span><span><span class="t" style="display:block;font-size:14px">${t.t} <span class="zh" data-nopy>${t.zh}</span></span><span class="m">Coming soon</span></span><span class="pill">Soon</span></button>`;
+ const m=M(k),p=pct(m),st=complete(m)?'Complete':p?`${m.prep.filter(Boolean).length}/3 checks · ${m.calls.length} call${m.calls.length===1?'':'s'} · ${best(m).filter(v=>v>=3).length}/4 criteria`:'Not started';
+ return `<button class="step${k===S.cur?' cur':''}" data-a="topic" data-v="${k}"><span class="dot ${complete(m)?'done':'open'}">${complete(m)?ic('check'):'<span class="zh" data-nopy>'+t.zh[0]+'</span>'}</span><span><span class="t" style="display:block;font-size:14px">${t.t} <span class="zh" data-nopy>${t.zh}</span>${k===S.cur?' <span class="pill" style="background:#e0ecf0;color:var(--teal)">Current</span>':''}</span><span class="m">${st}</span><span class="bar" style="margin-top:6px"><i style="width:${p}%"></i></span></span><b style="color:var(--teal);font-size:14px">${p}%</b></button>`}).join('')}`,
+cards:()=>{const w=DECK[S.card%DECK.length];const q=plain(S.q);const res=q?DICT.filter(d=>d.h.includes(S.q.trim())||plain(d.p).includes(q)||d.e.toLowerCase().includes(S.q.trim().toLowerCase())):[];
+ return `${top()}<h2 class="h">Review vocabulary</h2>
+<label class="search">${ic('search')}<input id="q" type="search" placeholder="Search characters, pinyin, or English" value="${esc(S.q)}" autocomplete="off"></label>
+${q?`<div style="margin-bottom:12px">${res.length?res.map(d=>`<button class="res" data-a="dict" data-v="${DICT.indexOf(d)}"><span class="zh">${d.h}</span><span><b style="font-weight:600;color:var(--red);font-size:13px">${d.p}</b><span class="m" style="display:block">${d.e}</span></span><span class="m">${S.savedW.has(d.h)?'Saved':'›'}</span></button>`).join(''):'<p class="m">No match yet. Try “tea”, “mian” or 茶.</p>'}</div>`:''}
+<div class="c${hl('flash')}"><div style="display:flex;justify-content:space-between"><div class="lab">Due now · ${S.due} left</div><button class="back" data-a="say" data-v="${w.h}" aria-label="Play audio" style="width:34px;height:34px">${ic('spk')}</button></div>
+<div class="flash" data-a="flip" role="button" tabindex="0" aria-label="Reveal card"><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap"><span class="big" data-nopy>${w.h}</span>${S.flip||S.lvl<PY_BELOW?`<span class="py">${w.p}</span>`:''}</div>
+${S.flip?`<div class="t" style="margin-top:10px">${w.e}</div><div class="ex"><div class="zh" style="font-size:14px">${w.x}</div><div class="m">${w.xe}</div></div>`:'<p class="m" style="margin-top:28px">Say it in your head, then tap to reveal.</p>'}</div>
+${S.flip?`<div class="rates">${[['Again','<1m'],['Hard','6m'],['Good','1d'],['Easy','4d']].map((r,i)=>`<button class="${i===2?'good':''}" data-a="rate" data-v="${i}">${r[0]}<small>${r[1]}</small></button>`).join('')}</div>`:''}</div>
+<div class="c"><div class="lab">Missed questions</div>${S.missed.length?S.missed.map(m=>`<div style="padding:6px 0;border-bottom:1px solid var(--aline)"><div class="t" style="font-size:13.5px">${esc(m.q)}</div><div class="m">Answer: <span class="${hasZh(m.a)?'zh':''}">${esc(m.a)}</span> · ${esc(m.why)}</div></div>`).join(''):'<p class="m" style="margin:0">None yet. Wrong answers in readiness checks appear here with their explanation.</p>'}</div>
+<div class="c"><div class="lab">Dictionary</div><div class="t">${T.t} word list</div><div class="m" style="margin-bottom:10px">Tap a character for definitions, examples, tones and stroke order.</div><div class="tzg">${[...new Set(DICT.slice(0,4).map(w=>w.h).join(''))].slice(0,5).map(c=>`<button class="tok zh" style="width:52px;height:52px;padding:0;font-size:26px;color:var(--teal)" data-a="dictc" data-v="${c}">${c}</button>`).join('')}</div></div>`},
+
+practice:()=>{const ups=S.bookings,past=BUILT.flatMap(k=>M(k).calls.map((c,i)=>({...c,k,i}))).sort((x,y)=>y.at-x.at);
+ return `${top()}<h2 class="h">Book a call</h2><p class="sub">Talk now with any tutor online, or book a tutor at a time that suits you.</p>
+<div class="c" style="border-left:3px solid var(--red)"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="lab">Teacher calls</div><div class="t">Short speaking practice</div><div class="m">15-minute calls on the topic you just studied.</div></div><div style="text-align:center;color:var(--teal)"><b style="font:600 30px/1 'Noto Serif',serif;display:block">15</b><small>min</small></div></div>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn${hl('talk')}" data-a="talk" ${anyPrep()?'':'style="background:#cfc6bb"'}>${ic(anyPrep()?'video':'lock')} Talk now</button><button class="btn ghost${hl('book')}" data-a="sched">${ic('cal')} Schedule</button></div>
+${anyPrep()?`<p class="m" style="margin:8px 0 0">3 tutors online now · any of them can take your call · ${talkPrice()}</p><p class="m" style="margin:4px 0 0">You choose the topic next: a chapter you have prepared, or your own.</p>`:'<p class="m" style="margin:8px 0 0">Talk now opens after the three readiness checks of a topic. You can still schedule.</p>'}</div>
+<div class="lab" style="margin-top:16px">Upcoming calls</div>
+${ups.length?ups.map(b=>{const d=days[b.d],pd=prepOf(b.topic);return `<div class="c" style="border-left:3px solid var(--red)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div class="t">${d.w}, ${d.m} ${d.d} · ${TIMES[b.t]} ET</div><div class="m">${b.tutor} · ${esc(b.topic)}</div></div><span class="pill" style="background:#e0ecf0;color:var(--teal)">15 min</span></div>
+ <div class="kv" style="margin-top:8px"><span class="m">Duration</span><span>15 minutes (${TIMES[b.t]} – ${endTime(b.t)} ET)</span><span class="m">Payment</span><span>${paidTxt(b)}</span><span class="m">Preparation</span><span>${pd>=3?'Done ✓ · you can join':pd+' of 3 checks · finish to join'}</span></div>
+ <button class="btn ghost w" style="margin-top:10px" data-a="join">${ic('video')} Join call</button></div>`}).join(''):'<div class="c"><p class="m" style="margin:0">No calls booked yet. Use Schedule to choose a tutor, a day and a time.</p></div>'}
+<div class="lab" style="margin-top:16px">Past calls and feedback</div>
+${past.length?past.map(c=>{const key=c.k+c.i,met=c.sc.filter(v=>v>=3).length,open=S.openFb===key;return `<div class="c"><button class="res" style="grid-template-columns:1fr auto;border:0;padding:0;margin:0;min-height:0;background:none" data-a="fbopen" data-v="${key}"><span><span class="t" style="display:block;font-size:14px">Call ${c.i+1} · ${esc(c.label||TOPICS[c.k].t)}</span><span class="m">${c.when} · Li Na · 15 min · ${met} of 4 dimensions at 3+ · confidence ${c.pre} → ${c.post}</span></span><span class="m">${open?'▴':'▾'}</span></button>
+ ${open?`<div class="rub" style="margin-top:10px">${DIMS.map((d,i)=>`<span>${d}</span>${dots(c.sc[i])}<span class="met ${c.sc[i]>=3?'':'no'}">${c.sc[i]>=3?'3+':'Below 3'}</span>`).join('')}</div><div class="lab" style="color:var(--teal);margin-top:10px">Strength</div><div class="m" style="color:var(--aink)">${c.fb[0]}</div><div class="lab" style="margin-top:6px">To improve</div><div class="m" style="color:var(--aink)">${fbZh(c.fb[1])}</div><div class="m" style="margin-top:6px">Hints used: ${c.hints} · ${({free:'free minutes',paid:'bought minutes',charge:usd(PRICE)+' charged'})[c.via]}</div>`:''}</div>`}).join(''):'<div class="c"><p class="m" style="margin:0">Your tutor’s feedback from each call will be kept here.</p></div>'}
+<div class="c"><div class="lab">How booking works</div><ol class="m" style="color:var(--aink);padding-left:18px;margin:4px 0 0;line-height:1.6"><li>Choose a topic in the pop-up: a chapter you have prepared (or will prepare) or your own topic.</li><li>Choose a tutor (qualification, rating and specialty shown).</li><li>Pick a day and time when that tutor is open, shown in your time zone (ET).</li><li>Each call is 15 minutes: ${usd(PRICE)}, or 15 bought minutes.</li><li>Finish the three readiness checks for that topic to join.</li></ol>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--aline)"><span class="m">${S.freeMin} free min${S.paidMin?' · '+S.paidMin+' bought':''}</span><button class="linkb" data-a="pricing">Pricing and call time ›</button></div></div>
+<button class="stat" style="width:100%" data-a="classes"><b class="serif" style="font-size:24px;color:var(--teal)">Live</b><span>Online class openings this week</span></button>`},
+
+booking:()=>`${top()}<div style="display:flex;gap:12px;align-items:center"><button class="back" data-a="go" data-v="practice" aria-label="Back">${ic('back')}</button><h2 class="h" style="margin:0;font-size:26px">Book a teacher call</h2></div><p class="sub" style="margin:6px 0 12px 48px">Short speaking practice with a CLI teacher.</p>
+<div class="c" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="lab">Topic</div><div class="t">${esc(S.bk.topic)}</div></div><button class="linkb" data-a="sched">Change ›</button></div>
+<div class="lab" style="margin-top:14px">Choose a tutor</div>${TUTORS.map((u,i)=>`<button class="tut${S.bk.tu===i?' on':''}" data-a="btu" data-v="${i}"><span class="av2" style="background:${u.col}">${u.ini}</span><span><b style="display:block;font-size:14.5px">${u.n}</b><span class="m">${u.city} · ★ ${u.r} · ${u.tag}</span></span><span class="m" style="text-align:right">${S.bk.tu===i?'<b style="color:var(--teal)">Selected</b>':u.t.length+' times'}</span></button>`).join('')}
+<div class="lab" style="margin-top:14px">Choose a date</div><div class="dates">${days.map((d,i)=>`<button class="${S.bk.d===i?'on':''}" data-a="bd" data-v="${i}">${d.m}<b>${d.d}</b>${d.w}</button>`).join('')}</div>
+<div style="display:flex;justify-content:space-between"><div class="lab">Time</div><span class="m">Eastern Time (ET)</span></div><div class="times">${TIMES.map((t,i)=>{const ok=TUTORS[S.bk.tu].t.includes(i);return `<button class="${S.bk.t===i&&ok?'on':''}" data-a="bt" data-v="${i}" ${ok?'':'disabled aria-label="'+t+', not available"'}>${t}</button>`}).join('')}</div><p class="m" style="margin:-6px 0 12px">Crossed-out times are not open for ${TUTORS[S.bk.tu].n}.</p>
+<div class="c"><div class="lab">Call length and price</div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font:600 26px/1 'Noto Serif',serif">15 min</b><b style="font-size:18px;color:var(--red)">${usd(PRICE)}</b></div><div class="m" style="margin-top:6px">Choosing your tutor is a paid booking: $20 per hour, ${usd(PRICE)} per call.${S.paidMin>=CALL?` You can use 15 of your ${S.paidMin} bought minutes.`:''}${S.freeMin?` Free minutes are for Talk now with any tutor online.`:''}</div></div>
+<div class="c"><div class="lab">Call details</div><div class="kv"><span class="m">Tutor</span><span>${TUTORS[S.bk.tu].n}</span><span class="m">Topic</span><span>${esc(S.bk.topic)}</span><span class="m">Level</span><span><span class="pill" style="background:#e0ecf0;color:var(--teal)">HSK ${S.lvl||2}</span></span><span class="m">Prep</span><span>${prepOf(S.bk.topic)>=3?'Done ✓':`${prepOf(S.bk.topic)} of 3 checks · needed to join`}</span></div></div>
+<button class="btn w${hl('book')}" data-a="confirm">${ic('cal')} ${S.paidMin>=CALL?'Book with 15 of your call minutes':'Pay '+usd(PRICE)+' and book'}</button><p class="m" style="text-align:center">Payment is simulated in this demo</p>`};
+
+function callView(){const q=SCRIPT[C.i],st=q.st,m=Math.floor(C.t/60),s=String(C.t%60).padStart(2,'0');
+ return `<div class="callv"><div class="stages">${STAGES.map((x,i)=>`<span class="${i===st?'on':i<st?'past':''}">${x}</span>`).join('')}</div>
+ <div class="vid"><span class="timer">${m}:${s} left</span><span class="face" role="img" aria-label="Tutor video"></span><span class="who"><b>Li Na</b><br><span style="color:#b9afa4">Certified CFL tutor${S.callTopic?' · Topic: '+esc(S.callTopic.label):''}</span></span><span class="pip">You</span></div>
+ <div class="callscroll" id="cs">${C.log.map(l=>`<div class="bub ${l.me?'me':''} ${l.tip?'tip':''}">${l.z?`<span class="zh">${l.z}</span>`:''}${l.e?`<small>${l.e}</small>`:''}</div>`).join('')}
+ ${C.end?'':q.o.map((o,i)=>`<button class="reply zh ${C.wrong===i?'wrong':''}" data-a="say2" data-v="${i}">${o}</button>`).join('')}
+ ${C.end?`<button class="btn w" style="margin-top:8px" data-a="endcall">${ic('phone')} End call</button>`:''}</div>
+ <div class="ctrls"><button data-a="say" data-v="${esc(q.z)}" aria-label="Replay tutor">${ic('spk')}</button><button data-a="chint" aria-label="Hint">${ic('bulb')}</button><button class="end" data-a="endcall" aria-label="End call">${ic('phone')}</button></div></div>`}
+
+function render(){if(S.lvl)load();
+ if(S.inCall){view.innerHTML=callView();const cs=$('#cs');if(cs)cs.scrollTop=cs.scrollHeight}
+ else{const same=lastTab===S.tab,st=view.scrollTop;view.innerHTML=R[S.tab]();view.scrollTop=same?st:0;lastTab=S.tab}
+ const tt=S.tab==='booking'?'practice':S.tab==='topics'?'path':S.tab;$('#tabs').style.display=S.tab==='start'||S.inCall?'none':'';
+ $('#tabs').innerHTML=[['home','Home'],['path','Path'],['cards','Cards'],['practice','Book']].map(([k,l])=>`<button class="${tt===k?'on':''}" data-a="go" data-v="${k}">${ic(k==='practice'?'cal':k)}${l}</button>`).join('');
+ pyAll(view);document.querySelector('meta[name=theme-color]').content=S.inCall?'#1f1c1a':'#faf8f4';
+ renderNotes();renderSide();saveState()}
+function nkey(){if(POP)return 'pricing';if(S.inCall)return 'call';if(SH==='act')return 'check';if(SH==='profile')return 'profile';if(SH==='fb'||(SH&&SH.rec)||(SH&&SH.conf))return S.calls.length||C?'feedback':'call';return S.tab}
+function renderNotes(){const k=nkey(),n=NOTES[k];$('#nk').textContent=n.n;$('#nt').textContent=n.t;
+ $('#nd').innerHTML=`<div><dt>Learner need (analysis)</dt><dd>${n.need}</dd></div><div><dt>Instructional strategy (design)</dt><dd>${n.st}</dd></div><div><dt>UI decisions</dt><dd><ul>${n.ui.map(u=>`<li>${u}</li>`).join('')}</ul></dd></div>`;
+ $('#nr').textContent=n.ref;
+ const order=[['start','Placement'],['home','Home'],['topics','Topics'],['path','Path'],['cards','Cards'],['practice','Book'],['call','Call'],['feedback','Feedback'],['booking','Booking']];
+ $('#map').innerHTML=order.map(([kk,l],i)=>`${i?'<i>→</i>':''}<button class="${k===kk||(k==='check'&&kk==='path')||(k==='profile'&&kk==='feedback')||(k==='pricing'&&kk==='practice')?'on':''}" data-a="jump" data-v="${kk}">${l}</button>`).join('')}
+function renderSide(){$('#mis').innerHTML=MIS.map(m=>{const ok=S.done.has(m.id);return `<li class="${ok?'ok':''}"><span class="tick">${ok?'✓':''}</span><span><b>${m.t}</b><small>${m.d}</small></span>${ok?'':`<button class="show" data-a="hint" data-v="${m.id}">Show me</button>`}</li>`}).join('');
+ $('#count').textContent=S.done.size+' of 6';$('#mbar').style.width=S.done.size/6*100+'%';$('#donebox').classList.toggle('on',S.done.size===6)}
+
+function openSheet(){shade.classList.add('on');sheet.classList.add('on')}
+function closeSheet(){shade.classList.remove('on');sheet.classList.remove('on');SH=null;A=null;clearInterval(recT);renderNotes()}
+function openSet(k){A={k,i:0,pick:null,ord:[],ok:false,ans:false};SH='act';drawSheet()}
+const X=`<button class="x" data-a="close" aria-label="Close">${ic('x')}</button>`;
+function drawSheet(){let h='<div class="grab"></div>';
+ if(SH==='act'){const set=SETS[A.k];
+  if(A.i>=set.qs.length){h+=`<div style="text-align:center;padding:10px 0"><div class="lab">${set.title}</div><div class="h">Check complete</div><p class="sub">${A.miss?A.miss+' missed question'+(A.miss>1?'s':'')+' saved to your review list. ':''}No pass mark: the check confirms you have worked through the material.</p><button class="btn w" data-a="fin">Back to path</button></div>`}
+  else{const q=set.qs[A.i];
+  h+=`${X}<div class="lab">${set.title} · ${A.i+1} of ${set.qs.length}</div><div class="prog">${set.qs.map((_,i)=>`<i class="${i<=A.i?'on':''}"></i>`).join('')}</div>
+  ${q.say?`<button class="btn ghost" style="margin-bottom:10px" data-a="say" data-v="${q.say}">${ic('spk')} Play <span class="zh">${q.say}</span></button>`:''}<div class="t" style="font-size:17px;margin-bottom:10px">${q.q.replace(/([一-鿿]+)/g,'<span class="zh">$1</span>')}</div>`;
+  if(q.k==='read'){h+=DIALOG.map(d=>`<button class="res" style="grid-template-columns:62px 1fr" data-a="say" data-v="${d[1]}"><span class="m">${d[0]}</span><span><span class="zh" style="font-size:16px;color:var(--aink)">${d[1]}</span><span class="m" style="display:block">${d[2]}</span></span></button>`).join('')+`<button class="btn w" style="margin-top:8px" data-a="next">I’ve read it</button>`}
+  else if(q.k==='mc')h+=q.o.map((o,i)=>`<button class="opt ${A.ans&&i===q.a?'right':''}${A.ans&&A.pick===i&&i!==q.a?' wrong':''}" data-a="ans" data-v="${i}" ${A.ans?'disabled':''}><span class="${hasZh(o)?'zh':''}">${o}</span></button>`).join('');
+  else{h+=`<div class="slot">${A.ord.map(i=>`<span class="tok zh">${q.t[i]}</span>`).join('')||'<span class="m" style="padding:10px">Tap the words in order</span>'}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${q.t.map((t,i)=>`<button class="tok" data-a="tok" data-v="${i}" ${A.ord.includes(i)||A.ans?'disabled':''}><span class="zh">${t}</span></button>`).join('')}${A.ord.length&&!A.ans?'<button class="btn ghost" data-a="undo">Undo</button>':''}</div>`}
+  if(A.ans)h+=`<div class="fb ${A.ok?'ok':'no'}"><b>${A.ok?'Correct.':'Not quite, saved for review.'}</b> ${q.k==='ord'&&!A.ok?'Answer: <span class="zh">'+q.a.join('')+'</span>. ':''}${q.why}</div><button class="btn w" data-a="next">${A.i+1<set.qs.length?'Next':'Finish'}</button>`}}
+ else if(SH&&SH.dict!==undefined){const d=DICT[SH.dict],tab=SH.tab||'s';
+  h+=`${X}<div class="lab">Dictionary</div><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="big" style="font-size:54px">${d.h}</span><div><div class="py">${d.p}</div><div class="t">${d.e}</div></div></div>
+  <div style="display:flex;gap:8px;margin:14px 0;flex-wrap:wrap"><button class="btn ghost" data-a="say" data-v="${d.h}">${ic('spk')} Audio</button><button class="btn${S.savedW.has(d.h)?' ghost':''}" data-a="save" data-v="${SH.dict}">${S.savedW.has(d.h)?'Saved':'Save to review'}</button></div>
+  <div class="chips">${[['s','Strokes'],['e','Examples'],['n','Notes']].map(([k,l])=>`<button class="chip t${tab===k?' on':''}" data-a="dtab" data-v="${k}">${l}</button>`).join('')}</div>
+  ${tab==='s'?`<div class="tzg">${[...d.h].map(c=>`<span>${c}</span>`).join('')}</div><p class="m">${[...d.h].filter(c=>STROKES[c]).map(c=>`${c}: ${STROKES[c]} strokes`).join(' · ')||'Stroke counts are shown for module characters'}. Trace each square top to bottom, left to right.</p>`:tab==='e'?`<div class="ex"><div class="zh">${d.x}</div><div class="m">${d.xe}</div></div><button class="btn ghost" style="margin-top:10px" data-a="say" data-v="${d.x}">${ic('spk')} Hear sentence</button>`:`<p class="m">From the ${T.t} module. Tone marks: ${d.p}.</p>`}`}
+ else if(SH&&SH.conf){const pre=SH.conf==='pre';h+=`${pre?X:''}<div class="lab">${pre?'Before the call':'After the call'}</div><div class="h" style="font-size:24px">How confident are you about ${S.callTopic&&S.callTopic.custom?'talking about “'+esc(S.callTopic.label)+'”':T.can} in Mandarin?</div><p class="sub">1 = not confident, 5 = very confident. This is recorded separately and does not affect completion.</p><div class="conf">${[1,2,3,4,5].map(v=>`<button data-a="conf" data-v="${v}">${v}</button>`).join('')}</div>${pre?`<p class="m">You will be matched with any tutor online now for a 15-minute call. ${({free:`Free: uses 15 of your ${S.freeMin} free minutes.`,paid:`Uses 15 of your ${S.paidMin} bought minutes.`,charge:`Price: ${usd(PRICE)} (your free minutes are used up).`})[src()]}</p>`:''}`}
+ else if(SH==='fb'){const n=S.calls.length,c=S.calls[n-1],b=best();h+=`<div class="lab">Tutor completion form · Call ${n}</div><div class="h" style="font-size:24px">${complete()?'All four criteria met':`${b.filter(v=>v>=3).length} of 4 criteria met`}</div><p class="sub">Each dimension needs 3 or more, across one or more calls. Scores are fictional, as in the report.</p>
+  <div class="c"><div class="rub"><span class="m">Dimension</span><span class="m">This call</span><span class="m">So far</span>${DIMS.map((d,i)=>`<span>${d}</span>${dots(c.sc[i])}<span class="met ${b[i]>=3?'':'no'}">${b[i]>=3?'Met':'Not yet'}</span>`).join('')}</div></div>
+  <div class="c"><div class="lab" style="color:var(--teal)">Strength</div><div class="m" style="color:var(--aink)">${FBT[Math.min(n-1,2)][0]}</div><div class="lab" style="margin-top:8px">To improve</div><div class="m" style="color:var(--aink)">${fbZh(FBT[Math.min(n-1,2)][1])}</div></div>
+  <div class="c"><div class="lab">Confidence</div><div class="t">${c.pre} → ${c.post} out of 5</div><div class="m">Hints used during the call: ${c.hints}</div></div>
+  <button class="btn w" data-a="torec">Try the speaking task (optional)</button><button class="btn ghost w" data-a="skiptask" style="margin-top:8px">Skip for now</button>`}
+ else if((SH&&SH.rec)){const r=SH.r||{};h+=`${r.done?'':X}<div class="lab">Independent speaking task · optional</div><div class="h" style="font-size:24px">${T.task.t}</div><p class="sub">${T.task.p}</p>
+  ${r.done?`<div class="c"><div class="lab" style="color:var(--teal)">AI feedback · supplementary</div><ul class="m" style="color:var(--aink);padding-left:18px;margin:4px 0">
+   ${T.task.ai.map(x=>`<li>${x}</li>`).join('')}</ul><p class="m" style="margin:6px 0 0">AI feedback does not decide module completion; your tutor’s scores do.</p></div>
+   <div class="c" style="border-left:3px solid ${complete()?'var(--teal)':'var(--red)'}"><div class="t">${complete()?'Module complete':'Keep practising'}</div><div class="m">${complete()?'Preparation and all four speaking criteria are done. Your profile is updated.':'Remaining: '+DIMS.filter((_,i)=>best()[i]<3).join(', ')+'. Review, then call again.'}</div></div>
+   <button class="btn w" data-a="fintask">Done</button>`
+  :`<div class="wave${r.on?' on':''}">${'<i></i>'.repeat(16)}</div><div style="text-align:center;font-weight:600">${r.on?'0:'+String(r.t).padStart(2,'0'):r.t?'Recorded 0:'+String(r.t).padStart(2,'0'):'Tap to record'}</div>
+   <button class="recb${r.on?' on':''}" data-a="rec" aria-label="${r.on?'Stop':'Record'}">${r.on?'Stop':ic('mic')}</button>
+   ${r.t&&!r.on?`<button class="btn w" data-a="submit">Submit recording</button>`:''}${!r.on?'<button class="btn ghost w" data-a="skiptask" style="margin-top:8px">Skip for now</button>':''}<p class="m" style="text-align:center">Recording is simulated in this prototype.</p>`}`}
+ else if(SH==='profile'){const b=best();h+=`${X}<div class="lab">Shared learning profile</div><div class="h" style="font-size:26px">Alex</div><p class="sub">HSK ${S.lvl||2} · ${lvName(S.lvl)} · goal: order food and get around when travelling</p>
+  <div class="c"><div class="lab">Current module</div><div class="t">${T.t}</div><div class="m">Preparation ${S.prep.filter(Boolean).length}/3 · calls ${S.calls.length} · speaking tasks ${S.tasks}</div></div>
+  <div class="c"><div class="lab">Speaking criteria</div><div class="rub">${DIMS.map((d,i)=>`<span>${d}</span>${dots(b[i])}<span class="met ${b[i]>=3?'':'no'}">${b[i]>=3?'Met':'Not yet'}</span>`).join('')}</div></div>
+  <div class="c"><div class="lab">Latest tutor feedback</div><div class="m" style="color:var(--aink)">${S.calls.length?fbZh(S.calls[S.calls.length-1].fb[1]):'No calls yet.'}</div></div>
+  <div class="c"><div class="lab">Learning preferences</div><div class="m" style="color:var(--aink)">English explanations · ${S.lvl<PY_BELOW?'pinyin over all practice Chinese':'pinyin on flashcards'} · slower audio</div></div>
+  <div class="c"><div class="lab">Topics</div>${BUILT.map(k=>`<div style="display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0"><span>${TOPICS[k].t}</span><b style="color:var(--teal)">${pct(M(k))}%</b></div>`).join('')}</div>
+  <p class="m">Tutors see only information relevant to instruction. Private records are not shared by default.</p><button class="btn ghost w" style="margin-top:6px" data-a="resetall">Reset my progress</button>`}
+ else if(SH==='booked'){const d=days[S.call.d];h+=`<div style="text-align:center"><span style="display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--teal);color:#fff">${ic('check')}</span><div class="h" style="margin-top:10px">Call booked</div><p class="sub">${S.call.tutor} · ${d.w}, ${d.m} ${d.d} · ${TIMES[S.call.t]} ET<br>${esc(S.call.topic)} · 15 minutes (${TIMES[S.call.t]} – ${endTime(S.call.t)} ET) · ${paidTxt(S.call)}</p><div class="c" style="text-align:left"><div class="lab">Before your call</div><div class="m">${prepOf(S.call.topic)>=3?'Your preparation is done. Review missed questions once more.':'Finish the vocabulary, grammar and reading checks. You can only join the call once they are done.'}</div></div><button class="btn w" data-a="fin2">Done</button></div>`}
+ else if(SH==='classes'){h+=`${X}<div class="lab">Online classes</div><div class="h" style="font-size:24px">Openings this week</div>${[['Tue 7:00 PM ET','HSK 2 group · 4 seats'],['Thu 8:00 AM ET','Tones workshop · 2 seats'],['Sat 10:00 AM ET','Heritage learners · 6 seats']].map(c=>`<div class="c"><div class="t">${c[0]}</div><div class="m">${c[1]}</div></div>`).join('')}<p class="m">Joining a class is outside this prototype.</p>`}
+ sheet.innerHTML=h;pyAll(sheet);openSheet();renderNotes()}
+
+function drawPop(){if(!POP){pop.classList.remove('on');pop.innerHTML='';renderNotes();return}const k=POP.k,sel=POP.sel||60;let h='';
+ if(k==='topic'){const now=POP.mode==='now',ts=POP.ts;
+  h=`<button class="x" data-a="pclose" aria-label="Close">${ic('x')}</button><div class="lab">${now?'Talk now':'Schedule a call'}</div><div class="h" id="popt" style="font-size:24px;margin-bottom:4px">What would you like to talk about?</div>
+  <p class="sub" style="margin:0 0 10px">Pick a chapter you have prepared${now?'':' (or one you will prepare before the call)'}, or describe your own topic.</p>
+  ${BUILT.map(t=>{const ok=prepped(t),m=M(t),dis=now&&!ok;return `<button class="pack${ts===t?' on':''}" data-a="tsel" data-v="${t}" ${dis?'disabled':''}><b>${TOPICS[t].t} <span class="zh" data-nopy>${TOPICS[t].zh}</span></b><span class="m" style="grid-column:2;grid-row:1;text-align:right">${ts===t?'✓':''}</span><span class="m">${complete(m)?'Chapter complete':ok?'Preparation done':dis?'Finish its 3 readiness checks first':m.prep.filter(Boolean).length+' of 3 checks · finish before the call'}</span></button>`}).join('')}
+  <button class="pack${ts==='custom'?' on':''}" data-a="tsel" data-v="custom"><b>Your own topic</b><span class="m" style="grid-column:2;grid-row:1;text-align:right">${ts==='custom'?'✓':''}</span><span class="m">For example, your weekend, your job, or a trip</span></button>
+  ${ts==='custom'?`<input class="cin" id="ctopic" maxlength="60" placeholder="Type a topic, e.g. my trip to Beijing" value="${esc(POP.custom||'')}" aria-label="Your own topic"><p class="m" style="margin:6px 0 0">The tutor keeps the conversation at HSK ${S.lvl||2} and uses words you have studied. In this demo the call follows the scripted ${T.t} conversation.</p>`:''}
+  <button class="btn w" style="margin-top:12px" data-a="tgo">${now?ic('video')+' Continue to call':ic('cal')+' Continue to booking'}</button>`;
+  pop.innerHTML=`<div class="popc">${h}</div>`;pop.classList.add('on');renderNotes();const ci=pop.querySelector('#ctopic');if(ci&&POP.focus){ci.focus();POP.focus=false}return}
+ const packs=`<div class="lab" style="margin-top:12px">Add call time</div>${PACKS.map(m=>`<button class="pack${sel===m?' on':''}" data-a="psel" data-v="${m}"><b>${m} min</b><b style="color:var(--red)">${usd(m*RATE/60)}</b><span class="m">${m/CALL} call${m>CALL?'s':''} with any tutor or a booked tutor</span></button>`).join('')}`;
+ const price=`<p class="m" style="margin:8px 0 0">${usd(PRICE)} per 15-minute call · $20 per hour. Payment is simulated in this demo.</p>`;
+ const buy=`<button class="btn w" style="margin-top:10px" data-a="pbuy">Buy ${sel} min · ${usd(sel*RATE/60)}</button>`;
+ if(k==='welcome')h=`<div class="lab">Before your first call</div><div class="h" id="popt" style="font-size:24px;margin-bottom:6px">You have 60 free minutes</div>
+  <div style="display:flex;align-items:baseline;gap:8px"><span class="big2">60</span><span class="m">free minutes = four 15-minute calls</span></div>
+  <p class="sub" style="margin:10px 0">Use them with Talk now: any tutor who is online can take your call.</p>
+  <div class="c" style="margin:0"><div class="m" style="color:var(--aink)">After the free minutes, each 15-minute call is <b>${usd(PRICE)}</b> ($20 per hour). Want a specific tutor? Book them with Schedule; bookings are always paid.</div></div>
+  <button class="btn w" style="margin-top:12px" data-a="pstart">${ic('video')} Start my free call</button>`;
+ else{const after=k==='after',left=S.freeMin,calls=left/CALL;
+  h=`${after?'':`<button class="x" data-a="pclose" aria-label="Close">${ic('x')}</button>`}<div class="lab">${after?'Call finished · 15 minutes':'Pricing and call time'}</div>
+  <div class="h" id="popt" style="font-size:24px;margin-bottom:6px">${after?(POP.src==='free'?(left?`${left} free minutes left`:'Free minutes used up'):POP.src==='paid'?`${S.paidMin} bought minutes left`:`${usd(PRICE)} charged`):'Your call time'}</div>
+  <div style="display:flex;justify-content:space-between" class="m"><span>Free minutes</span><b style="color:var(--teal)">${left} of 60</b></div><div class="bar"><i style="width:${left/60*100}%"></i></div>
+  ${S.paidMin?`<div style="display:flex;justify-content:space-between;margin-top:6px" class="m"><span>Bought minutes</span><b style="color:var(--teal)">${S.paidMin}</b></div>`:''}
+  <p class="sub" style="margin:10px 0 0">${left?`That is ${calls} more free call${calls>1?'s':''}. `:''}${after?'Regular short calls help you meet all four speaking criteria sooner. Add call time now so your practice is not interrupted when the free minutes run out.':'Talk now uses free minutes first, then bought minutes, then '+usd(PRICE)+' per call.'}</p>
+  ${packs}${price}${buy}<button class="btn ghost w" style="margin-top:8px" data-a="pclose">${after?'Not now, see my feedback':'Close'}</button>`}
+ pop.innerHTML=`<div class="popc">${h}</div>`;pop.classList.add('on');renderNotes();const b=pop.querySelector('[data-a=pstart],[data-a=pbuy]');if(b)b.focus()}
+function startCall(pre){C={pre,i:0,hints:0,wrong:null,end:false,t:900,log:[]};S.inCall=true;closeSheet();tutor();clearInterval(callT);callT=setInterval(()=>{if(!C)return;C.t=Math.max(0,C.t-1);const el=document.querySelector('.timer');if(el)el.textContent=Math.floor(C.t/60)+':'+String(C.t%60).padStart(2,'0')+' left'},1000)}
+function tutor(){const q=SCRIPT[C.i];C.log.push({z:q.z,e:q.e});speak(q.z);render()}
+function endCall(){clearInterval(callT);try{speechSynthesis.cancel()}catch(e){}S.inCall=false;const fin=C.end;render();if(!fin){C=null;toast('Call ended early. Talk now again when ready.');return}SH={conf:'post'};drawSheet()}
+
+function playTrack(id){clearTimeout(trackT);if(S.play===id){S.play=null;try{speechSynthesis.cancel()}catch(e){}render();return}
+ const t=TRACKS.find(x=>x.id===id);S.play=id;S.line=-1;
+ const step=()=>{S.line++;if(S.line>=t.ls.length){S.play=null;S.min+=1;render();return}speak(t.ls[S.line][0]);render();trackT=setTimeout(step,2800)};step()}
+
+function act(a,v){
+ switch(a){
+ case 'resetall':if(confirm('Reset all progress on this phone?')){localStorage.removeItem(SAVE_KEY);reset()}break;
+ case 'go':S.tab=v;if(v!=='path'){clearTimeout(trackT);S.play=null}render();break;
+ case 'jump':closeSheet();if(v==='call'){S.tab='practice';render();act('talk');}else if(v==='feedback'){if(S.calls.length){SH='fb';drawSheet()}else{toast('Feedback appears after a tutor call.');S.tab='practice';render()}}else{S.tab=v;render()}break;
+ case 'self':S.ob.self=+v;S.ob.s=1;render();break;
+ case 'place':if(+v===PLACE[S.ob.qi].a)S.ob.sc++;S.ob.qi++;if(S.ob.qi>=PLACE.length)S.ob.s=2;render();break;
+ case 'skip':S.ob={s:2,qi:3,sc:3,self:null};render();break;
+ case 'soon':toast('This topic is coming later in the prototype.');break;
+ case 'setlv':S.ob.lv=+v;render();break;
+ case 'topic':if(S.inCall)break;S.cur=v;if(!S.call)S.bk.topic=TOPICS[v].t;S.tab='path';render();toast('Switched to '+TOPICS[v].t+'.');break;
+ case 'fbopen':S.openFb=S.openFb===v?null:v;render();break;
+ case 'join':toast('Join opens at the booked time. This demo uses Talk now for the live call.');break;
+ case 'pricing':POP={k:'price'};drawPop();break;
+ case 'psel':POP.sel=+v;drawPop();break;
+ case 'pbuy':{const m=POP.sel||60;S.paidMin+=m;S.spent+=m*RATE/60;toast(`${m} minutes added · ${usd(m*RATE/60)} (simulated payment).`);POP=null;drawPop();render();break}
+ case 'pclose':POP=null;drawPop();break;
+ case 'pstart':S.seenFree=true;POP=null;drawPop();SH={conf:'pre'};drawSheet();break;
+ case 'pick':S.lvl=S.ob.lv||(S.ob.sc>=2?2:1);S.cur=v;S.bk.topic=TOPICS[v].t;S.tab='home';win('level');render();break;
+ case 'profile':SH='profile';drawSheet();break;
+ case 'cont':{const i=S.prep.indexOf(false);S.tab='path';render();if(i>=0)act('step',i);else if(!S.calls.length||complete()){S.tab='practice';render();if(!complete())toast('Preparation done. Tap Talk now.')}else{S.tab='practice';render();toast('Call again to meet the remaining criteria.')}break}
+ case 'step':v=+v;if(v<3){openSet(['vocab','grammar','reading'][v])}else if(v===3){if(!prepDone())toast('Finish vocabulary, grammar and reading first.');else if(complete())toast('All criteria met for this module.');else act('talk')}else{if(!S.calls.length)toast('Do a tutor call first.');else if(S.tasks<S.calls.length){SH={rec:1};drawSheet()}else{SH='fb';drawSheet()}}break;
+ case 'talk':if(!S.lvl){toast('Start with mission 1: find your level.');S.tab='start';render();break}if(!anyPrep()){toast('Finish the three readiness checks of a topic first, or schedule a later call.');S.hint=S.hint||'prep';S.tab='path';render();break}POP={k:'topic',mode:'now',ts:prepped(S.cur)?S.cur:BUILT.find(prepped)};drawPop();break;
+ case 'sched':if(!S.lvl){toast('Start with mission 1: find your level.');S.tab='start';render();break}POP={k:'topic',mode:'book',ts:S.bk.custom?'custom':(BUILT.find(k=>TOPICS[k].t===S.bk.topic)||S.cur),custom:S.bk.custom?S.bk.topic:''};drawPop();break;
+ case 'tsel':POP.ts=v;if(v==='custom')POP.focus=true;drawPop();break;
+ case 'tgo':{const c=POP.ts==='custom',label=c?(POP.custom||'').trim():TOPICS[POP.ts].t;if(!label){toast('Type a topic, or pick a chapter above.');break}
+  if(POP.mode==='now'){if(!c)S.cur=POP.ts;S.callTopic={label,custom:c};POP=null;render();if(!S.seenFree){POP={k:'welcome'};drawPop()}else{drawPop();SH={conf:'pre'};drawSheet()}}
+  else{S.bk.topic=label;S.bk.custom=c;POP=null;drawPop();S.tab='booking';render()}break}
+ case 'btu':S.bk.tu=+v;if(!TUTORS[+v].t.includes(S.bk.t))S.bk.t=TUTORS[+v].t[0];render();break;
+ case 'conf':if(SH.conf==='pre'){startCall(+v)}else{const n=S.calls.length;const how=src();S.calls.push({label:S.callTopic?S.callTopic.label:T.t,pre:C.pre,post:+v,sc:SCORES[Math.min(n,2)],hints:C.hints,fb:FBT[Math.min(n,2)],via:how,at:Date.now(),when:'Today '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})});if(how==='free')S.freeMin-=CALL;else if(how==='paid')S.paidMin-=CALL;else S.spent+=PRICE;S.min+=15;S.xp+=60;C=null;win('call');SH='fb';drawSheet();render();POP={k:'after',src:how};drawPop()}break;
+ case 'say2':{const q=SCRIPT[C.i];if(+v===q.a){C.wrong=null;C.log.push({me:1,z:q.o[+v]});if(C.i+1<SCRIPT.length){C.i++;render();setTimeout(tutor,500)}else{C.end=true;render()}}else{C.wrong=+v;C.log.push({me:1,z:q.o[+v]});C.log.push({tip:1,z:'差一点！',e:'Almost! '+q.hint});C.hints++;speak('差一点');render()}break}
+ case 'chint':{if(!C||C.end)break;const q=SCRIPT[C.i];C.hints++;C.log.push({tip:1,e:'Tutor hint: '+q.hint});render();break}
+ case 'endcall':endCall();break;
+ case 'skiptask':closeSheet();win('task');S.tab='path';render();toast(complete()?'Module complete. The speaking task stays optional.':'Skipped. You can record it later from the path.');break;
+ case 'torec':SH={rec:1};drawSheet();break;
+ case 'rec':{const r=SH.r||(SH.r={t:0});if(r.on){r.on=false;clearInterval(recT)}else{r.on=true;r.t=0;clearInterval(recT);recT=setInterval(()=>{r.t++;if(r.t>=30){r.on=false;clearInterval(recT)}drawSheet()},1000)}drawSheet();break}
+ case 'submit':SH.r.done=true;S.tasks=S.calls.length;S.min+=3;S.xp+=40;win('task');drawSheet();render();break;
+ case 'fintask':closeSheet();S.tab='home';render();if(complete())toast('Module complete. Your profile is updated.');break;
+ case 'plan':S.plan=!S.plan;render();break;
+ case 'flip':S.flip=!S.flip;if(S.flip)speak(DECK[S.card%DECK.length].h);render();break;
+ case 'rate':{const lab=['in under a minute','in 6 minutes','tomorrow','in 4 days'][+v];toast(`${DECK[S.card%DECK.length].h} comes back ${lab}.`);S.due=Math.max(0,S.due-(+v?1:0));S.rev++;S.min+=1;S.card=(S.card+1)%DECK.length;S.flip=false;if(S.rev>=3)win('cards');render();break}
+ case 'say':speak(v);toast('Audio: '+v);break;
+ case 'dict':SH={dict:+v};drawSheet();speak(DICT[+v].h);break;
+ case 'dictc':{let i=DICT.findIndex(d=>d.h===v);if(i<0)i=DICT.findIndex(d=>d.h.includes(v));SH={dict:i};drawSheet();speak(DICT[i].h);break}
+ case 'dtab':SH.tab=v;drawSheet();break;
+ case 'save':{const d=DICT[+v];if(!S.savedW.has(d.h)){S.savedW.add(d.h);S.saved++;toast(d.h+' saved to your review list.')}drawSheet();render();break}
+ case 'play':playTrack(v);break;
+ case 'chip':S.chip=S.chip===v?null:v;render();break;
+ case 'cheer':S.cheered.has(v)?S.cheered.delete(v):S.cheered.add(v);render();break;
+ case 'classes':SH='classes';drawSheet();break;
+ case 'bd':S.bk.d=+v;render();break;
+ case 'bt':if(TUTORS[S.bk.tu].t.includes(+v))S.bk.t=+v;render();break;
+ case 'confirm':if(S.bookings.some(b=>b.d===S.bk.d&&b.t===S.bk.t)){toast('You already have a call at that time.');break}const tutor=TUTORS[S.bk.tu].n;if(S.paidMin>=CALL){S.paidMin-=CALL;S.call={...S.bk,tutor,paid:0,mins:1}}else{S.spent+=PRICE;S.call={...S.bk,tutor,paid:PRICE}}S.bookings.push(S.call);S.bookings.sort((x,y)=>x.d-y.d||x.t-y.t);SH='booked';drawSheet();win('book');render();break;
+ case 'fin2':closeSheet();S.tab='home';render();break;
+ case 'close':closeSheet();break;
+ case 'hint':{const m=MIS.find(x=>x.id===v);if(v!=='level'&&!S.lvl){toast('Start with mission 1: find your level.');S.hint='level';render();break}S.hint=v;closeSheet();if(S.inCall){toast('Finish or end the call first.');break}S.tab=m.go;if(v==='task'&&!S.calls.length){S.tab='practice';S.hint='call';toast('The speaking task comes after a tutor call.')}else toast(m.d);render();break}
+ case 'ans':{const q=SETS[A.k].qs[A.i];A.pick=+v;A.ans=true;A.ok=+v===q.a;if(!A.ok){A.miss=(A.miss||0)+1;S.missed.push({q:q.q,a:q.o[q.a],why:q.why})}if(q.say)speak(q.say);drawSheet();break}
+ case 'tok':{const q=SETS[A.k].qs[A.i];A.ord.push(+v);if(A.ord.length===q.t.length){A.ans=true;A.ok=A.ord.map(i=>q.t[i]).join()===q.a.join();if(A.ok)speak(q.a.join(''));else{A.miss=(A.miss||0)+1;S.missed.push({q:q.q,a:q.a.join(''),why:q.why})}}drawSheet();break}
+ case 'undo':A.ord.pop();drawSheet();break;
+ case 'next':A.i++;A.pick=null;A.ord=[];A.ok=false;A.ans=false;drawSheet();break;
+ case 'fin':{const k=A.k,i=['vocab','grammar','reading'].indexOf(k);S.prep[i]=true;S.xp+=30;S.min+=3;closeSheet();S.tab='path';if(prepDone()){win('prep');toast('Preparation done. Talk now is unlocked.')}else toast('Check saved.');render();break}
+ }}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;idle();act(b.dataset.a,b.dataset.v)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.flash')){e.preventDefault();act('flip')}if(e.key==='Escape'&&POP&&(POP.k==='price'||POP.k==='topic')){POP=null;drawPop();return}if(e.key==='Escape'&&!POP&&SH&&SH!=='fb'&&!(SH.conf==='post'))closeSheet()});
+shade.addEventListener('click',()=>{if(SH==='fb'||(SH&&SH.conf==='post')||((SH&&SH.rec)&&SH.r&&SH.r.done))return;closeSheet()});
+view.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const i=$('#q');i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}});
+pop.addEventListener('input',e=>{if(e.target.id==='ctopic'&&POP)POP.custom=e.target.value});
+pop.addEventListener('keydown',e=>{if(e.target.id==='ctopic'&&e.key==='Enter')act('tgo')});
+view.addEventListener('change',e=>{if(e.target.id==='topic')S.bk.topic=e.target.value});
+function reset(){clearTimeout(trackT);clearInterval(callT);clearInterval(recT);try{speechSynthesis.cancel()}catch(e){}S=fresh();C=null;POP=null;drawPop();closeSheet();lastTab='';render()}
+$('#reset').addEventListener('click',reset);
+function idle(){}
+render();
+
+}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
