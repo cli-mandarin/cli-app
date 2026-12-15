@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="data/appdata.js"></script>
 <meta name="apple-mobile-web-app-title" content="CLI">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -25,24 +26,24 @@
 --red:#d4202a;--teal:#1d5a72;--gold:#b0852a;--goldbg:#f6e9c4;--app:#faf8f4;--aline:#ebe3d8;--aink:#24201c;--amute:#857c72}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,"Avenir Next",Avenir,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,"Avenir Next",Avenir,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 .zh{font-family:"Noto Serif SC","Songti SC",serif}
 .serif{font-family:"Noto Serif",Georgia,serif;font-weight:400}
 .wrap{max-width:1440px;margin:0 auto;padding:24px max(3vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 392px minmax(0,1fr);grid-template-areas:"intro phone notes";gap:clamp(20px,3vw,44px);align-items:start;min-height:100vh}
 .intro{grid-area:intro;padding-top:12px}.phonecol{grid-area:phone;position:sticky;top:16px}.notes{grid-area:notes;padding-top:12px}
 h1{font:400 clamp(32px,3.2vw,44px)/1.05 "Noto Serif",Georgia,serif;margin:6px 0 10px;text-wrap:balance}
-.kick{color:var(--red);font-weight:600;font-size:14px}
+.kick{color:var(--red);font-weight:600;font-size:16px}
 .lede{color:var(--mute);margin:0 0 18px;max-width:46ch}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .mis{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .mis li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .mis li:last-child{border:0}
-.tick{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--mute)}
+.tick{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:17px;color:var(--mute)}
 .mis li.ok .tick{background:var(--teal);border-color:var(--teal);color:#fff}
 .mis li.ok b{text-decoration:line-through;text-decoration-color:var(--mute)}
-.mis b{font-weight:600;display:block;line-height:1.3}.mis small{color:var(--mute);font-size:13px;line-height:1.35;display:block}
-.show{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;min-height:36px}
+.mis b{font-weight:600;display:block;line-height:1.3}.mis small{color:var(--mute);font-size:17px;line-height:1.35;display:block}
+.show{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:17px;min-height:36px}
 .show:hover{border-color:var(--red);color:var(--red)}
 .meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0 14px}.meter i{display:block;height:100%;background:var(--red);transition:width .4s}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
@@ -52,32 +53,32 @@ h1{font:400 clamp(32px,3.2vw,44px)/1.05 "Noto Serif",Georgia,serif;margin:6px 0 
 /* phone */
 .phone{background:#1f1c1a;border-radius:52px;padding:12px;box-shadow:0 30px 60px -20px rgba(40,25,10,.45),0 0 0 1px #000 inset}
 .scr{position:relative;background:var(--app);color:var(--aink);border-radius:40px;height:clamp(620px,calc(100vh - 56px),800px);display:flex;flex-direction:column;overflow:hidden}
-.sb{display:flex;justify-content:space-between;padding:14px 26px 4px;font-size:13px;font-weight:600}
+.sb{display:flex;justify-content:space-between;padding:14px 26px 4px;font-size:17px;font-weight:600}
 .sb .isl{width:96px;height:6px;border-radius:9px;background:#d9d2c8;margin-top:6px}
 #view{flex:1;overflow-y:auto;padding:6px 20px 24px;scrollbar-width:none}#view::-webkit-scrollbar{display:none}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--aline);padding:8px 6px 18px;background:var(--app)}
-.tabs button{background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:#6d655d;padding:6px 0;min-height:44px}
+.tabs button{background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:14.5px;font-weight:600;color:#6d655d;padding:6px 0;min-height:44px}
 .tabs button.on{color:var(--red)}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 14px}
 .logo{display:flex;gap:3px}.logo span{background:var(--red);color:#fff;height:40px;display:grid;place-items:center;font-weight:500}
 .logo span:first-child{width:40px;font-size:24px}.logo span:last-child{padding:0 10px;letter-spacing:.12em;font-size:18px}
-.av{width:38px;height:38px;border-radius:50%;border:1px solid var(--aline);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--teal);background:#fff}
+.av{width:38px;height:38px;border-radius:50%;border:1px solid var(--aline);display:grid;place-items:center;font-size:16px;font-weight:700;color:var(--teal);background:#fff}
 .h{font:400 30px/1.1 "Noto Serif",Georgia,serif;margin:0 0 6px}
-.sub{color:var(--amute);font-size:13.5px;margin:0 0 14px;line-height:1.45}
+.sub{color:var(--amute);font-size:17.5px;margin:0 0 14px;line-height:1.45}
 .c{background:#fffdfa;border:1px solid var(--aline);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 2px 6px -4px rgba(60,40,20,.25)}
-.lab{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--red);text-transform:uppercase;margin-bottom:6px}
-.t{font-weight:600;font-size:15px;line-height:1.3}.m{color:var(--amute);font-size:12.5px;line-height:1.4}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;background:var(--red);color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:600;font-size:14px;min-height:42px}
+.lab{font-size:14.5px;font-weight:700;letter-spacing:.12em;color:var(--red);text-transform:uppercase;margin-bottom:6px}
+.t{font-weight:600;font-size:17px;line-height:1.3}.m{color:var(--amute);font-size:16.5px;line-height:1.4}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;background:var(--red);color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:600;font-size:16px;min-height:42px}
 .btn.ghost{background:#fff;color:var(--teal);border:1px solid var(--aline)}
 .btn.w{width:100%}
-.pill{display:inline-block;background:var(--goldbg);color:#7d5d14;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700}
+.pill{display:inline-block;background:var(--goldbg);color:#7d5d14;border-radius:999px;padding:3px 10px;font-size:15px;font-weight:700}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.g2 .c{margin:0}
 .stat{text-align:left;background:#fffdfa;border:1px solid var(--aline);border-radius:12px;padding:12px 12px 14px;min-height:84px}
-.stat b{display:block;font:600 26px/1.1 "Noto Serif",serif}.stat span{font-size:12px;color:var(--amute)}
+.stat b{display:block;font:600 26px/1.1 "Noto Serif",serif}.stat span{font-size:16px;color:var(--amute)}
 .bar{height:6px;background:#eee6da;border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--teal);transition:width .4s}
 .step{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:#fffdfa;border:1px solid var(--aline);border-radius:12px;padding:12px;margin-bottom:8px}
-.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;border:1.5px solid #d8cfc3;color:#857c72;background:#fff}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;border:1.5px solid #d8cfc3;color:#857c72;background:#fff}
 .dot.done{background:var(--teal);border-color:var(--teal);color:#fff}.dot.open{background:var(--red);border-color:var(--red);color:#fff}
 .dark{background:#2a2623;color:#fff;border-radius:12px;padding:14px 16px;margin-top:6px}
 .dark .lab{color:#e6b94b}
@@ -86,11 +87,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .py{color:var(--red);font-weight:600;font-size:18px}
 .ex{border-left:3px solid var(--red);padding:2px 0 2px 10px;margin-top:10px}
 .rates{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 12px}
-.rates button{background:#fff;border:1px solid var(--aline);border-radius:8px;padding:8px 0;font-size:13px;font-weight:600;min-height:44px}
-.rates button small{display:block;font-weight:400;color:var(--amute);font-size:11px}
+.rates button{background:#fff;border:1px solid var(--aline);border-radius:8px;padding:8px 0;font-size:17px;font-weight:600;min-height:44px}
+.rates button small{display:block;font-weight:400;color:var(--amute);font-size:12.5px}
 .rates button.good{background:var(--red);color:#fff;border-color:var(--red)}.rates button.good small{color:#ffd9da}
 .search{display:flex;gap:8px;align-items:center;border:1px solid var(--aline);border-radius:999px;padding:0 14px;background:#fff;margin-bottom:12px}
-.search input{border:0;outline:0;background:transparent;font:16px Jost,sans-serif;padding:11px 0;width:100%;color:var(--aink)}
+.search input{border:0;outline:0;background:transparent;font:17px Jost,sans-serif;padding:11px 0;width:100%;color:var(--aink)}
 .search:focus-within{border-color:var(--teal)}
 .res{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--aline);border-radius:10px;padding:8px 10px;margin-bottom:6px;min-height:52px}
 .res .zh{font-size:22px;color:var(--teal)}
@@ -100,25 +101,25 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .trk{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center}
 .play{width:40px;height:40px;border-radius:50%;border:0;background:#f3d9d4;color:var(--red);display:grid;place-items:center}
 .play.on{background:var(--red);color:#fff}
-.lines{margin-top:10px;display:grid;gap:4px}.lines p{margin:0;padding:6px 8px;border-radius:8px;font-size:14px}.lines p.on{background:#fbeee0}
-.lines p small{display:block;color:var(--amute);font-size:12px}
+.lines{margin-top:10px;display:grid;gap:4px}.lines p{margin:0;padding:6px 8px;border-radius:8px;font-size:16px}.lines p.on{background:#fbeee0}
+.lines p small{display:block;color:var(--amute);font-size:14px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.chip{border:0;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;min-height:32px;background:#f8e3e2;color:var(--red)}
+.chip{border:0;border-radius:999px;padding:6px 10px;font-size:14.5px;font-weight:700;letter-spacing:.06em;min-height:32px;background:#f8e3e2;color:var(--red)}
 .chip.t{background:#e0ecf0;color:var(--teal)}.chip.on{outline:2px solid currentColor}
 .feed{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:6px 0}
-.ini{width:34px;height:34px;border-radius:50%;background:#2a2623;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
-.heart{background:none;border:1px solid var(--aline);border-radius:999px;padding:4px 10px;font-size:12px;display:flex;gap:4px;align-items:center;min-height:34px}
+.ini{width:34px;height:34px;border-radius:50%;background:#2a2623;color:#fff;display:grid;place-items:center;font-size:14.5px;font-weight:700}
+.heart{background:none;border:1px solid var(--aline);border-radius:999px;padding:4px 10px;font-size:16px;display:flex;gap:4px;align-items:center;min-height:34px}
 .heart.on{color:var(--red);border-color:var(--red)}
 .dates{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
-.dates button{background:#fff;border:1px solid var(--aline);border-radius:10px;padding:6px 0;font-size:12px;line-height:1.2;min-height:62px}
+.dates button{background:#fff;border:1px solid var(--aline);border-radius:10px;padding:6px 0;font-size:16px;line-height:1.2;min-height:62px}
 .dates button b{display:block;font:600 20px "Noto Serif",serif}
 .dates button.on{background:var(--red);color:#fff;border-color:var(--red)}
 .times{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
-.times button{background:#fff;border:1px solid var(--aline);border-radius:8px;padding:9px 0;font-size:13px;font-weight:600;min-height:42px}
+.times button{background:#fff;border:1px solid var(--aline);border-radius:8px;padding:9px 0;font-size:17px;font-weight:600;min-height:42px}
 .times button.on{border:2px solid var(--teal);color:var(--teal);background:#eef5f7}
-.kv{display:grid;grid-template-columns:90px 1fr;gap:8px 10px;align-items:center;font-size:13.5px}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:8px 10px;align-items:center;font-size:15.5px}
 .dur{width:100%;accent-color:var(--red);margin:10px 0 2px;height:28px}
-.kv select{font:15px Jost,sans-serif;padding:7px 8px;border:1px solid var(--aline);border-radius:8px;background:#fff;color:var(--aink);width:100%}
+.kv select{font:17px Jost,sans-serif;padding:7px 8px;border:1px solid var(--aline);border-radius:8px;background:#fff;color:var(--aink);width:100%}
 .tch{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
 .face{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#f3c9a8 0 30%,transparent 31%),radial-gradient(circle at 50% 30%,#2a201a 0 42%,transparent 43%),radial-gradient(circle at 50% 110%,#7a5a4a 0 50%,transparent 51%),#efe2d4}
 .back{width:36px;height:36px;border-radius:10px;border:1px solid var(--aline);background:#fff;display:grid;place-items:center}
@@ -129,50 +130,50 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #sheet.on{transform:none}
 .grab{width:44px;height:5px;border-radius:9px;background:#d8cfc3;margin:0 auto 12px}
 .x{float:right;background:none;border:0;width:40px;height:40px;margin:-6px -8px 0 0;display:grid;place-items:center;color:var(--amute)}
-.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--aline);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:15px;min-height:48px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--aline);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:17px;min-height:48px}
 .opt.right{border-color:var(--teal);background:#e9f3f5}.opt.wrong{border-color:var(--red);background:#fdeeee}
-.fb{border-radius:10px;padding:10px 12px;font-size:13.5px;margin:6px 0 12px}.fb.ok{background:#e9f3f5;color:#174a5e}.fb.no{background:#fdeeee;color:#9a1a22}
+.fb{border-radius:10px;padding:10px 12px;font-size:17.5px;margin:6px 0 12px}.fb.ok{background:#e9f3f5;color:#174a5e}.fb.no{background:#fdeeee;color:#9a1a22}
 .slot{min-height:54px;border:1.5px dashed #d8cfc3;border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tok{background:#fff;border:1px solid var(--aline);border-radius:8px;padding:8px 12px;font:500 20px "Noto Serif SC",serif;min-height:44px}
 .tok:disabled{opacity:.25}
 .prog{display:flex;gap:4px;margin-bottom:12px}.prog i{flex:1;height:4px;border-radius:4px;background:#e6ddd1}.prog i.on{background:var(--red)}
-#toast{z-index:40;position:absolute;left:16px;right:16px;bottom:88px;background:#2a2623;color:#fff;border-radius:12px;padding:10px 14px;font-size:13.5px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+#toast{z-index:40;position:absolute;left:16px;right:16px;bottom:88px;background:#2a2623;color:#fff;border-radius:12px;padding:10px 14px;font-size:17.5px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
 #toast.on{opacity:1;transform:none}
 .pulse{position:relative;animation:pl 1.4s ease-in-out infinite;border-radius:12px}
 @keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(212,32,42,.55)}50%{box-shadow:0 0 0 6px rgba(212,32,42,0)}}
 /* notes */
 .notes h2{font:400 26px/1.1 "Noto Serif",serif;margin:4px 0 10px}
-.notes dl{margin:0;display:grid;gap:12px}.notes dt{font-size:13px;font-weight:600;color:var(--red)}.notes dd{margin:2px 0 0;font-size:15px}
-.notes ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}.notes li{margin-bottom:4px}
+.notes dl{margin:0;display:grid;gap:12px}.notes dt{font-size:17px;font-weight:600;color:var(--red)}.notes dd{margin:2px 0 0;font-size:17px}
+.notes ul{margin:6px 0 0;padding-left:18px;font-size:16.5px}.notes li{margin-bottom:4px}
 .map{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
-.map button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 10px;font-size:13px;min-height:36px}
+.map button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 10px;font-size:17px;min-height:36px}
 .map button.on{background:var(--red);border-color:var(--red);color:#fff}
 .map i{color:var(--mute);font-style:normal}
-.foot{color:var(--mute);font-size:13px;margin-top:14px}
+.foot{color:var(--mute);font-size:17px;margin-top:14px}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 @media(max-width:1120px){.wrap{grid-template-columns:392px minmax(0,1fr);grid-template-areas:"intro intro" "phone notes"}}
 @media(max-width:780px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "phone" "notes"}.phonecol{position:static;max-width:392px;width:100%;margin:0 auto}}
 @media(max-width:420px){.phone{padding:6px;border-radius:40px}.scr{border-radius:34px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .callv{position:absolute;inset:0;background:#1f1c1a;color:#fff;display:flex;flex-direction:column;padding:40px 16px 18px;z-index:2}
-.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:10.5px;line-height:1.2;color:#a99f94}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:14px;line-height:1.2;color:#a99f94}
 .stages span{border-top:3px solid #4a433d;padding-top:4px}.stages span.on{border-color:var(--red);color:#fff}.stages span.past{border-color:#8b8178}
 .vid{position:relative;height:170px;border-radius:18px;background:radial-gradient(circle at 50% 120%,#4a3a30,#25201c);margin:10px 0;display:grid;place-items:center;flex:none}
 .vid .face{width:100px;height:100px}
-.pip{position:absolute;right:10px;bottom:10px;width:54px;height:72px;border-radius:10px;background:#4a433d;display:grid;place-items:center;font-size:11px}
-.timer{position:absolute;left:12px;top:10px;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 10px;font-size:12px}
-.who{position:absolute;left:12px;bottom:10px;font-size:12px;line-height:1.3}
+.pip{position:absolute;right:10px;bottom:10px;width:54px;height:72px;border-radius:10px;background:#4a433d;display:grid;place-items:center;font-size:12.5px}
+.timer{position:absolute;left:12px;top:10px;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 10px;font-size:14px}
+.who{position:absolute;left:12px;bottom:10px;font-size:16px;line-height:1.3}
 .callscroll{flex:1;overflow-y:auto;scrollbar-width:none}.callscroll::-webkit-scrollbar{display:none}
-.bub{background:#2f2a26;border-radius:14px;padding:10px 12px;margin-bottom:8px}.bub .zh{font-size:17px}.bub small{display:block;color:#b9afa4;font-size:12px}
+.bub{background:#2f2a26;border-radius:14px;padding:10px 12px;margin-bottom:8px}.bub .zh{font-size:17px}.bub small{display:block;color:#b9afa4;font-size:14px}
 .bub.me{background:#244f60;margin-left:34px}.bub.tip{background:#4a3a16;color:#f6e2a8}
-.reply{display:block;width:100%;text-align:left;background:#fff;color:var(--aink);border:0;border-radius:12px;padding:10px 14px;margin-top:6px;font-size:16px;min-height:46px}
+.reply{display:block;width:100%;text-align:left;background:#fff;color:var(--aink);border:0;border-radius:12px;padding:10px 14px;margin-top:6px;font-size:17px;min-height:46px}
 .reply.wrong{background:#fdeeee;color:#9a1a22}
 .ctrls{display:flex;justify-content:center;gap:18px;padding-top:10px}
-.ctrls button{width:48px;height:48px;border-radius:50%;border:0;background:#3a342f;color:#fff;display:grid;place-items:center;font-size:11px}
+.ctrls button{width:48px;height:48px;border-radius:50%;border:0;background:#3a342f;color:#fff;display:grid;place-items:center;font-size:12.5px}
 .ctrls .end{background:var(--red)}
 .dots{display:inline-flex;gap:3px}.dots i{width:9px;height:9px;border-radius:50%;background:#e2d9cd}.dots i.on{background:var(--teal)}
-.rub{display:grid;grid-template-columns:1fr auto auto;gap:8px 10px;align-items:center;font-size:13px}
-.met{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e0ecf0;color:var(--teal);white-space:nowrap}.met.no{background:#f8e3e2;color:var(--red)}
+.rub{display:grid;grid-template-columns:1fr auto auto;gap:8px 10px;align-items:center;font-size:15px}
+.met{font-size:14.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e0ecf0;color:var(--teal);white-space:nowrap}.met.no{background:#f8e3e2;color:var(--red)}
 .conf{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 4px}
 .conf button{border:1px solid var(--aline);background:#fff;border-radius:12px;min-height:56px;font:600 20px "Noto Serif",serif;color:var(--aink)}
 .conf button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
@@ -181,23 +182,23 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .wave{display:flex;gap:3px;align-items:center;justify-content:center;height:40px}.wave i{width:4px;border-radius:3px;background:var(--teal);height:8px}
 .wave.on i{animation:wv .9s ease-in-out infinite}.wave i:nth-child(odd){animation-delay:.3s}.wave i:nth-child(3n){animation-delay:.6s}
 @keyframes wv{50%{height:34px}}
-.ref{margin:12px 0 0;font-size:13px;color:var(--mute)}
+.ref{margin:12px 0 0;font-size:17px;color:var(--mute)}
 .ob{display:flex;flex-direction:column;min-height:100%}
 #pop{position:absolute;inset:0;z-index:30;display:none;place-items:center;padding:18px;background:rgba(30,20,10,.5)}
 #pop.on{display:grid}
 .tut{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--aline);border-radius:12px;padding:10px;margin-bottom:6px}
 .tut.on{border-color:var(--teal);background:#eef5f7}
-.av2{width:44px;height:44px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.av2{width:44px;height:44px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px}
 .times button:disabled{opacity:.35;text-decoration:line-through}
 .pack:disabled{opacity:.5}
-.cin{width:100%;border:1.5px solid var(--aline);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;margin-top:6px;background:#fff;color:var(--aink)}
+.cin{width:100%;border:1.5px solid var(--aline);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;margin-top:6px;background:#fff;color:var(--aink)}
 .popc{background:var(--app);border-radius:22px;padding:20px 18px 16px;width:100%;max-height:92%;overflow-y:auto;box-shadow:0 20px 50px -10px rgba(0,0,0,.45);animation:popin .25s cubic-bezier(.2,.8,.2,1)}
 @keyframes popin{from{transform:scale(.92);opacity:0}}
 .popc .big2{font:600 40px/1 'Noto Serif',serif;color:var(--teal)}
 .pack{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--aline);border-radius:12px;padding:10px 12px;margin-bottom:6px}
 .pack.on{border-color:var(--teal);background:#eef5f7}
-.pack b{font-size:15px}.pack .m{grid-column:1}
-.linkb{background:none;border:0;padding:4px 0;color:var(--teal);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.pack b{font-size:17px}.pack .m{grid-column:1}
+.linkb{background:none;border:0;padding:4px 0;color:var(--teal);font-weight:600;font-size:17px;display:inline-flex;align-items:center;gap:4px}
 .linkb .i{width:16px;height:16px}
 .step .bar{display:block}.step.cur{border-color:var(--teal);border-width:1.5px}
 ruby{ruby-position:over}rt{font:500 .5em/1.1 Jost,system-ui,sans-serif;color:var(--red);letter-spacing:0}
@@ -209,15 +210,26 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-te
 .wrap{display:block;max-width:none;padding:0;min-height:0;height:100%}
 .phonecol{position:static;max-width:520px;margin:0 auto;height:100%}
 .phone{background:none;border-radius:0;padding:0;box-shadow:none;height:100%}
-.scr{border-radius:0;height:100vh;height:100dvh}
+.scr{border-radius:0;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top);background:var(--app)}
 .sb{display:none}
-#view{padding-top:calc(env(safe-area-inset-top) + 6px);padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));-webkit-overflow-scrolling:touch}
+#view{padding-top:6px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));-webkit-overflow-scrolling:touch}
 .tabs{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
 #sheet:not(.on){box-shadow:none;visibility:hidden}
 #sheet{border-radius:24px 24px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
 #toast{bottom:calc(env(safe-area-inset-bottom) + 80px)}
-.callv{padding-top:calc(env(safe-area-inset-top) + 16px);padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
-.cin,.kv select{font-size:16px}
+.callv{padding-top:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
+.cin,.kv select{font-size:17px}
+.scr{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.scr input,.scr textarea{-webkit-user-select:text;user-select:text}
+.scr::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--app);z-index:50}
+.scr.dark::before{background:#1f1c1a}
+.tright{display:flex;gap:8px;align-items:center}
+.pyt{border:1px solid var(--aline);background:#fff;border-radius:999px;min-height:38px;padding:0 12px;font-size:14px;font-weight:600;color:var(--amute);display:inline-flex;gap:6px;align-items:center}
+.pyt b{font:600 16px "Noto Serif SC",serif;color:var(--aink)}
+.pyt.on{background:var(--teal);border-color:var(--teal);color:#fff}.pyt.on b{color:#fff}
+.chline{color:var(--red);font-size:15px;margin-top:2px}
+.mycards{display:flex;gap:8px;flex-wrap:wrap}
+.mycards button{font:500 26px "Noto Serif SC",serif;color:var(--teal);background:#fff;border:1px solid var(--aline);border-radius:10px;width:56px;height:56px}
 @media(min-width:521px){body{background:#e9e3da}.scr{box-shadow:0 0 0 1px var(--aline)}}
 </style>
 </head>
@@ -228,7 +240,7 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-te
     <h1>Try the CLI study app</h1>
     <p class="lede">Follow Alex, an adult beginner, from placement to a live 15-minute tutor call and feedback. Use the phone like a real app, or follow the missions below.</p>
     <div class="panel">
-      <div class="row"><b>Your missions</b><span id="count" style="color:var(--mute);font-size:14px">0 of 6</span></div>
+      <div class="row"><b>Your missions</b><span id="count" style="color:var(--mute);font-size:16px">0 of 6</span></div>
       <div class="meter"><i id="mbar" style="width:0"></i></div>
       <ul class="mis" id="mis"></ul>
     </div>
@@ -253,7 +265,7 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-te
     <h2 id="nt"></h2>
     <div class="panel"><dl id="nd"></dl><p class="ref" id="nr"></p></div>
     <div class="panel" style="margin-top:14px">
-      <b style="font-size:14px">App map</b> <span style="color:var(--mute);font-size:13px">· tap to jump</span>
+      <b style="font-size:16px">App map</b> <span style="color:var(--mute);font-size:15px">· tap to jump</span>
       <div class="map" id="map"></div>
     </div>
   </aside>
@@ -339,6 +351,11 @@ const TOPIC_IDS=Object.keys(TOPICS),BUILT=TOPIC_IDS.filter(k=>!TOPICS[k].soon);
 // Pinyin for HSK 1 content: words first (longest match), then single characters.
 const PYW=Object.fromEntries(('你好:nǐ hǎo|你好吗:nǐ hǎo ma|我:wǒ|你:nǐ|是:shì|李老师:Lǐ lǎoshī|老师:lǎoshī|我们:wǒmen|今天:jīntiān|明天:míngtiān|说:shuō|吃饭:chī fàn|好吗:hǎo ma|好:hǎo|不是:bú shì|汉语:Hànyǔ|怎么:zěnme|米饭:mǐfàn|茶:chá|水:shuǐ|多少钱:duōshao qián|几点:jǐ diǎn|现在:xiànzài|在:zài|饭店:fàndiàn|工作:gōngzuò|想:xiǎng|吃:chī|喝:hē|什么:shénme|不:bù|不想:bù xiǎng|不喝:bù hē|苹果:píngguǒ|吗:ma|十:shí|块:kuài|钱:qián|太好了:tài hǎo le|谢谢:xièxie|谢谢你:xièxie nǐ|喜欢:xǐhuan|不喜欢:bù xǐhuan|看书:kàn shū|看:kàn|书:shū|电影:diànyǐng|电视:diànshì|电脑:diànnǎo|和:hé|中国:Zhōngguó|呢:ne|很:hěn|去:qù|做:zuò|谁:shéi|朋友:péngyou|看见:kànjiàn|认识:rènshi|叫:jiào|名字:míngzi|几岁:jǐ suì|几:jǐ|跑步:pǎobù|游泳:yóuyǒng|打球:dǎ qiú|星期:xīngqī|星期六:xīngqīliù|星期一:xīngqīyī|星期几:xīngqī jǐ|六点:liù diǎn|一:yī|六:liù|请:qǐng|的:de|了:le|他:tā|她:tā|有:yǒu|没有:méiyǒu|来:lái|个:gè|人:rén|这:zhè|那:nà|大:dà|小:xiǎo|对:duì|上:shàng|下:xià|家:jiā|学习:xuéxí|喜:xǐ|跑:pǎo|欢:huan|游:yóu|泳:yǒng|步:bù|球:qiú|打:dǎ|星:xīng|期:qī|电:diàn|影:yǐng|视:shì|米:mǐ|饭:fàn|苹:píng|果:guǒ|友:you|朋:péng').split('|').map(s=>s.split(':')));
 const pySeg=s=>{const out=[];let i=0;while(i<s.length){if(!/[一-鿿]/.test(s[i])){let j=i;while(j<s.length&&!/[一-鿿]/.test(s[j]))j++;out.push([s.slice(i,j)]);i=j;continue}let k=Math.min(4,s.length-i);for(;k>0;k--){const w=s.slice(i,i+k);if(PYW[w]){out.push([w,PYW[w]]);break}}if(!k){out.push([s[i],'?']);k=1}i+=k}return out};
+Object.values(TOPICS).forEach(t=>t.L&&Object.values(t.L).forEach(l=>l.words.forEach(w=>{if(!PYW[w.h])PYW[w.h]=w.p})));
+Object.entries(window.PYX||{}).forEach(([k,v])=>{if(!PYW[k])PYW[k]=v});
+const CH=window.CHARS||{};
+const pyLine=t=>pySeg(t).map(([w,p])=>p&&p!=='?'?p:w).join(' ').replace(/ ([，。？！、：；,.?!])/g,'$1');
+const ALLW=(()=>{const m=new Map();Object.values(TOPICS).forEach(t=>t.L&&Object.values(t.L).forEach(l=>l.words.forEach(w=>{if(!m.has(w.h))m.set(w.h,w)})));return [...m.values()]})();
 let T,DECK,DICT,DIALOG,SETS,SCRIPT,FBT,TRACKS;
 const STROKES={'米':6,'饭':7,'面':9,'条':7,'茶':9,'一':1,'碗':13,'杯':8,'多':6,'少':4,'钱':10,'粉':10,'吃':6,'喝':12,'服':8,'务':5,'员':7,'共':6,'块':7};
 const plain=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s/g,'').toLowerCase();
@@ -381,8 +398,8 @@ const TUTORS=[
  {n:'Sophia Huang',city:'Vancouver',r:'4.8',tag:'Heritage learners · daily life',ini:'SH',col:'#2f6b4f',t:[2,3,5]},
  {n:'Chen Hao',city:'Shanghai',r:'4.6',tag:'Business Mandarin · sports',ini:'CH',col:'#8c1d4a',t:[1,4,5]}];
 const TIMES=['9:30 AM','10:00 AM','11:30 AM','1:00 PM','2:30 PM','4:00 PM'];
-const fresh=()=>{const s={tab:'start',ob:{s:0,qi:0,sc:0,self:null,lv:null},lvl:null,cur:'food',mods:Object.fromEntries(BUILT.map(k=>[k,{prep:[false,false,false],calls:[],tasks:0}])),seenFree:false,paidMin:0,bookings:[],openFb:null,xp:320,due:18,freeMin:60,spent:0,saved:46,min:4,missed:[],rev:0,card:0,flip:false,call:null,cheered:new Set(),chip:null,q:'',bk:{d:1,t:1,tu:0,topic:'Ordering food'},callTopic:null,plan:false,hint:null,play:null,line:-1,savedW:new Set(),done:new Set(),inCall:false};Object.defineProperties(s,{prep:{get(){return this.mods[this.cur].prep}},calls:{get(){return this.mods[this.cur].calls}},tasks:{get(){return this.mods[this.cur].tasks},set(v){this.mods[this.cur].tasks=v}}});return s};
-const SAVE_KEY='cli-app-state-v1',KEEP=['tab','ob','lvl','cur','mods','seenFree','paidMin','bookings','xp','due','freeMin','spent','saved','min','missed','rev','card','call','chip','bk'],SETK=['cheered','savedW','done'];
+const fresh=()=>{const s={tab:'start',ob:{s:0,qi:0,sc:0,self:null,lv:null},lvl:null,cur:'food',mods:Object.fromEntries(BUILT.map(k=>[k,{prep:[false,false,false],calls:[],tasks:0}])),seenFree:false,paidMin:0,bookings:[],openFb:null,xp:320,due:18,freeMin:60,spent:0,saved:46,min:4,missed:[],myCards:[],pyOn:null,rev:0,card:0,flip:false,call:null,cheered:new Set(),chip:null,q:'',bk:{d:1,t:1,tu:0,topic:'Ordering food'},callTopic:null,plan:false,hint:null,play:null,line:-1,savedW:new Set(),done:new Set(),inCall:false};Object.defineProperties(s,{prep:{get(){return this.mods[this.cur].prep}},calls:{get(){return this.mods[this.cur].calls}},tasks:{get(){return this.mods[this.cur].tasks},set(v){this.mods[this.cur].tasks=v}}});return s};
+const SAVE_KEY='cli-app-state-v1',KEEP=['tab','ob','lvl','cur','mods','seenFree','paidMin','bookings','xp','due','freeMin','spent','saved','min','missed','rev','card','call','chip','bk','myCards','pyOn'],SETK=['cheered','savedW','done'];
 function saveState(){try{const o={};KEEP.forEach(k=>o[k]=S[k]);SETK.forEach(k=>o[k]=[...S[k]]);if(o.tab==='booking')o.tab='practice';localStorage.setItem(SAVE_KEY,JSON.stringify(o))}catch(e){}}
 function loadState(){const s=fresh();try{const o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(o){KEEP.forEach(k=>{if(k in o){if(k==='mods')Object.assign(s.mods,o.mods);else s[k]=o[k]}});SETK.forEach(k=>{if(Array.isArray(o[k]))s[k]=new Set(o[k])})}}catch(e){}return s}
 let S=loadState(),A=null,SH=null,C=null,POP=null,lastTab='',trackT=null,callT=null,recT=null;
@@ -398,12 +415,13 @@ const metAll=(m=M())=>m.calls.length&&best(m).every(v=>v>=3);
 const complete=(m=M())=>m.prep.every(Boolean)&&metAll(m);
 const pct=(m=M())=>complete(m)?100:Math.round((m.prep.filter(Boolean).length+(m.calls.length?1:0)+(m.tasks?1:0))/6*100);
 const lvName=l=>l===1?'Beginner':'Elementary';
-function load(){const tp=TOPICS[S.cur],c=tp.L[S.lvl===1?1:2];T=Object.assign({},tp,c);DICT=c.words;DECK=c.words.slice(0,6);DIALOG=c.dialog;SETS=c.sets;SCRIPT=c.script;FBT=c.fbt;
+function load(){const tp=TOPICS[S.cur],c=tp.L[S.lvl===1?1:2];T=Object.assign({},tp,c);DICT=c.words;DECK=c.words.slice(0,6).concat(S.myCards);DIALOG=c.dialog;SETS=c.sets;SCRIPT=c.script;FBT=c.fbt;
  TRACKS=[{id:'t1',t:tp.t+' · Reading dialogue',m:'Module audio with sentence replay',len:'01:10',ls:DIALOG.map(d=>[d[1],d[2]])},{id:'t2',t:tp.t+' · Word examples',m:'Slow audio for review',len:'01:30',ls:c.words.map(w=>[w.x,w.xe])}];
  if(S.card>=DECK.length)S.card=0}
 // Pinyin over every Chinese line for learners below HSK 2
 const PY_BELOW=2;
-function pyAll(root){if(!S.lvl||S.lvl>=PY_BELOW)return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/[一-鿿]/.test(n.nodeValue)&&!n.parentElement.closest('.logo,ruby,rt,option,select,[data-nopy]')?1:2});const ns=[];while(tw.nextNode())ns.push(tw.currentNode);
+const pyOn=()=>S.pyOn==null?!!(S.lvl&&S.lvl<PY_BELOW):S.pyOn;
+function pyAll(root){if(!pyOn())return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/[一-鿿]/.test(n.nodeValue)&&!n.parentElement.closest('.logo,ruby,rt,option,select,[data-nopy]')?1:2});const ns=[];while(tw.nextNode())ns.push(tw.currentNode);
  for(const n of ns){const f=document.createDocumentFragment();for(const [w,p] of pySeg(n.nodeValue)){if(!p){f.appendChild(document.createTextNode(w));continue}const r=document.createElement('ruby');r.textContent=w;const rt=document.createElement('rt');rt.textContent=p==='?'?'':p;if(p==='?')console.warn('no pinyin',w);r.appendChild(rt);f.appendChild(r)}n.parentNode.replaceChild(f,n)}}
 const RATE=20,CALL=15,usd=x=>'$'+x.toFixed(2),PRICE=CALL*RATE/60,PACKS=[15,60,120];
 // feedback lines carry their own pinyin (e.g. 跑步 pǎobù), so skip ruby there
@@ -416,7 +434,7 @@ const src=()=>S.freeMin>=CALL?'free':S.paidMin>=CALL?'paid':'charge';
 const talkPrice=()=>({free:'Free · uses 15 of your free minutes',paid:'Uses 15 of your call minutes',charge:usd(PRICE)+' per 15-minute call'})[src()];
 const nextUp=()=>!S.prep[0]?'Next up: vocabulary check.':!S.prep[1]?'Next up: grammar check.':!S.prep[2]?'Next up: reading check.':!S.calls.length?'Ready for a 15-minute tutor call.':complete()?'Module complete. Try the next topic.':S.tasks<S.calls.length?'Call again, or try the optional speaking task.':'Practise, then call again to meet the remaining criteria.';
 
-const top=()=>`<div class="top"><div class="logo"><span class="zh">言</span><span>CLI</span></div><button class="av" data-a="profile" aria-label="Open learning profile">AL</button></div>`;
+const top=()=>`<div class="top"><div class="logo"><span class="zh">言</span><span>CLI</span></div><span class="tright"><button class="pyt${pyOn()?' on':''}" data-a="pytoggle" aria-pressed="${pyOn()}" aria-label="Pinyin ${pyOn()?'on':'off'}"><b data-nopy>拼</b>${pyOn()?'On':'Off'}</button><button class="av" data-a="profile" aria-label="Open learning profile">AL</button></span></div>`;
 function ring(p){const r=30,c=2*Math.PI*r;return `<svg width="76" height="76" viewBox="0 0 76 76" aria-label="${p}% complete" style="flex:none"><circle cx="38" cy="38" r="${r}" fill="none" stroke="#e6ded3" stroke-width="8"/><circle cx="38" cy="38" r="${r}" fill="none" stroke="#1d5a72" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 38 38)" style="transition:stroke-dasharray .5s"/><text x="38" y="43" text-anchor="middle" font-family="Jost" font-weight="700" font-size="15" fill="#1d5a72">${p}%</text></svg>`}
 const dots=v=>`<span class="dots" aria-label="${v} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=v?'on':''}"></i>`).join('')}</span>`;
 
@@ -429,9 +447,9 @@ start:()=>{const o=S.ob;
  const rec=o.sc>=2?2:1,lv=o.lv||rec;return `${top()}<div class="lab">Your result</div><h2 class="h">HSK ${lv} · ${lvName(lv)}</h2><p class="sub">You answered ${o.sc} of 3 correctly${o.self!==null?' and described yourself as “'+['completely new','knowing some basics','holding simple conversations','not sure'][o.self]+'”':''}. ${rec===2?'You know greetings and numbers, so Level 2 topics fit.':'Level 1 is recommended.'}</p>
  <div class="lab">Level</div><div class="chips" style="margin-bottom:6px">${[1,2].map(l=>`<button class="chip t${lv===l?' on':''}" data-a="setlv" data-v="${l}">HSK ${l}${l===rec?' · recommended':''}</button>`).join('')}</div>
  <p class="m" style="margin:0 0 12px">${lv<PY_BELOW?'Below HSK 2: every Chinese line in practice shows pinyin, and words come from the HSK 1 list.':'Pinyin appears on flashcards and in the dictionary; practice shows characters.'}</p>
- <div class="lab">Choose a topic</div>${TOPIC_IDS.map(k=>{const t=TOPICS[k];return `<button class="step" data-a="${t.soon?'soon':'pick'}" data-v="${k}" ${t.soon?'style="opacity:.55"':''}><span class="dot ${t.soon?'':'open'}">${t.soon?'·':ic('check')}</span><span><span class="t" style="display:block;font-size:14px">${t.t} <span class="zh" data-nopy>${t.zh}</span></span><span class="m">${t.soon?'Coming later in the prototype':t.sub}</span></span>${k==='food'?'<span class="pill">Recommended</span>':''}</button>`}).join('')}`},
+ <div class="lab">Choose a topic</div>${TOPIC_IDS.map(k=>{const t=TOPICS[k];return `<button class="step" data-a="${t.soon?'soon':'pick'}" data-v="${k}" ${t.soon?'style="opacity:.55"':''}><span class="dot ${t.soon?'':'open'}">${t.soon?'·':ic('check')}</span><span><span class="t" style="display:block;font-size:16px">${t.t} <span class="zh" data-nopy>${t.zh}</span></span><span class="m">${t.soon?'Coming later in the prototype':t.sub}</span></span>${k==='food'?'<span class="pill">Recommended</span>':''}</button>`}).join('')}`},
 
-home:()=>`${top()}<h2 class="h">Today at CLI</h2><p class="sub">Prepare in short sessions, then use it in a live conversation.</p>
+home:()=>`${top()}<h2 class="h">Today at CLI</h2><p class="sub">Prepare in short sessions, then use it in a live conversation. Tip: press and hold any Chinese character to see its details.</p>
 <div class="c"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><div class="lab">HSK ${S.lvl||2} · ${lvName(S.lvl)}</div><div class="t">Module: ${T.t} <span class="zh" data-nopy>${T.zh}</span></div><div class="m">${nextUp()}</div></div>${ring(pct())}</div>
 <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--aline);margin-top:12px;padding-top:12px"><button class="btn${hl('prep')?' pulse':''}" data-a="cont">Continue</button><span class="pill">7 day streak</span></div></div>
 ${S.calls.length?`<button class="c" data-a="profile" style="width:100%;text-align:left;border-left:3px solid var(--teal)"><div class="lab" style="color:var(--teal)">Speaking criteria</div><div class="t">${best().filter(v=>v>=3).length} of 4 met${complete()?' · module complete':''}</div><div class="m">${DIMS.map((d,i)=>`${best()[i]>=3?'✓':'○'} ${d}`).join(' · ')}</div></button>`:''}
@@ -439,33 +457,34 @@ ${S.call?`<div class="c" style="border-left:3px solid var(--red)"><div class="la
 <div class="g2"><button class="stat" data-a="go" data-v="cards"><b style="color:var(--red)">${S.due}</b><span>flashcards due today</span></button><button class="stat" data-a="go" data-v="cards"><b style="color:var(--teal)">${S.missed.length}</b><span>missed questions to review</span></button>
 <button class="stat" data-a="go" data-v="practice"><b style="color:#8c1d4a">${S.freeMin+S.paidMin}</b><span>call minutes left · ${S.freeMin} free${S.paidMin?' · '+S.paidMin+' bought':''}</span></button><button class="stat" data-a="go" data-v="cards"><b style="color:var(--gold)">${S.saved}</b><span>saved words in review</span></button></div>
 <div class="c"><div class="lab">Daily goal</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="t">25 focused minutes</div><div class="m">${Math.min(S.min,25)} of 25 done · prepare, call, then record.</div></div><button class="btn ghost" style="padding:8px 14px" data-a="plan">${ic('glass')} Plan</button></div><div class="bar"><i style="width:${Math.min(100,S.min/25*100)}%"></i></div>
-${S.plan?`<div style="margin-top:10px;display:grid;gap:6px;font-size:13px">${[['Readiness checks','8 min','path',prepDone()],['Tutor call','15 min','practice',S.calls.length>0],['Speaking task (optional)','5 min','path',S.tasks>0]].map(([a,b,g,ok])=>`<button class="res" style="grid-template-columns:24px 1fr auto;min-height:44px" data-a="go" data-v="${g}"><span style="color:${ok?'var(--teal)':'#c9bfb2'}">${ic('check')}</span><span>${a}</span><span class="m">${b}</span></button>`).join('')}</div>`:''}</div>
+${S.plan?`<div style="margin-top:10px;display:grid;gap:6px;font-size:15px">${[['Readiness checks','8 min','path',prepDone()],['Tutor call','15 min','practice',S.calls.length>0],['Speaking task (optional)','5 min','path',S.tasks>0]].map(([a,b,g,ok])=>`<button class="res" style="grid-template-columns:24px 1fr auto;min-height:44px" data-a="go" data-v="${g}"><span style="color:${ok?'var(--teal)':'#c9bfb2'}">${ic('check')}</span><span>${a}</span><span class="m">${b}</span></button>`).join('')}</div>`:''}</div>
 <div class="c"><div class="lab">Community feed</div>
 <div class="chips">${['KIDS','STUDENTS','BUSINESS','HERITAGE'].map((c,i)=>`<button class="chip${i%2?' t':''}${S.chip===c?' on':''}" data-a="chip" data-v="${c}">${c}</button>`).join('')}</div>
-${FEED.filter(f=>!S.chip||f.c===S.chip).map(f=>`<div class="feed"><span class="ini" style="${f.id==='j'?'background:var(--teal)':''}">${f.i}</span><span style="font-size:13px"><b>${f.n}</b> <span class="m">${f.t}</span></span><button class="heart${S.cheered.has(f.id)?' on':''}" data-a="cheer" data-v="${f.id}" aria-label="Cheer ${f.n}">${ic('heart')}${S.cheered.has(f.id)?'Cheered':'Cheer'}</button></div>`).join('')}</div>`,
+${FEED.filter(f=>!S.chip||f.c===S.chip).map(f=>`<div class="feed"><span class="ini" style="${f.id==='j'?'background:var(--teal)':''}">${f.i}</span><span style="font-size:15px"><b>${f.n}</b> <span class="m">${f.t}</span></span><button class="heart${S.cheered.has(f.id)?' on':''}" data-a="cheer" data-v="${f.id}" aria-label="Cheer ${f.n}">${ic('heart')}${S.cheered.has(f.id)?'Cheered':'Cheer'}</button></div>`).join('')}</div>`,
 
 path:()=>{const lockedCall=!prepDone(),taskOpen=S.tasks<S.calls.length;
  const st=[['Vocabulary',`<span class="zh">${DICT.slice(0,3).map(w=>w.h).join(' · ')}</span> + check`,S.prep[0]?'done':'open'],['Grammar',`<span class="zh">${T.gram}</span> + check`,S.prep[1]?'done':'open'],['Reading',T.readT+' + check',S.prep[2]?'done':'open'],['Live speaking call',lockedCall?'Unlocks after steps 1–3':S.calls.length?`${S.calls.length} call${S.calls.length>1?'s':''} · ${best().filter(v=>v>=3).length} of 4 criteria met`:'15 minutes with a tutor',complete()?'done':lockedCall?'locked':'open'],['Speaking task (optional)',S.calls.length?(taskOpen?'Record: '+T.task.t:'Submitted · AI feedback ready'):'Unlocks after a call',S.calls.length&&!taskOpen?'done':taskOpen?'open':'locked']];
  return `${top()}<button class="linkb" data-a="go" data-v="topics" style="margin-bottom:6px">${ic('back')} All topics</button><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><h2 class="h">${T.t} <span class="zh" data-nopy style="font-size:.7em;color:var(--teal)">${T.zh}</span></h2><span class="pill" style="margin-bottom:10px">${S.xp.toLocaleString()} XP</span></div><p class="sub">${T.sub} · HSK ${S.lvl||2}</p>
- ${st.map((s,i)=>`<button class="step${hl('step'+i)}" data-a="step" data-v="${i}"><span class="dot ${s[2]}">${s[2]==='done'?ic('check'):i+1}</span><span><span class="t" style="display:block;font-size:14px">${s[0]}</span><span class="m">${s[1]}</span></span>${s[2]==='done'?'<span class="pill" style="background:#e0ecf0;color:var(--teal)">Done</span>':s[2]==='locked'?'<span class="pill">Locked</span>':'<span class="btn ghost" style="padding:6px 14px;min-height:0;font-size:13px">Start</span>'}</button>`).join('')}
- <div class="dark"><div class="lab">Review list</div><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="font-size:15px;line-height:1.35">${S.missed.length?S.missed.length+' missed question'+(S.missed.length>1?'s':'')+' saved. Review them in Cards.':'Questions you miss in checks are saved here for later review.'}</b><span style="color:#e6b94b">${ic('glass')}</span></div></div>
+ ${st.map((s,i)=>`<button class="step${hl('step'+i)}" data-a="step" data-v="${i}"><span class="dot ${s[2]}">${s[2]==='done'?ic('check'):i+1}</span><span><span class="t" style="display:block;font-size:16px">${s[0]}</span><span class="m">${s[1]}</span></span>${s[2]==='done'?'<span class="pill" style="background:#e0ecf0;color:var(--teal)">Done</span>':s[2]==='locked'?'<span class="pill">Locked</span>':'<span class="btn ghost" style="padding:6px 14px;min-height:0;font-size:15px">Start</span>'}</button>`).join('')}
+ <div class="dark"><div class="lab">Review list</div><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="font-size:17px;line-height:1.35">${S.missed.length?S.missed.length+' missed question'+(S.missed.length>1?'s':'')+' saved. Review them in Cards.':'Questions you miss in checks are saved here for later review.'}</b><span style="color:#e6b94b">${ic('glass')}</span></div></div>
  <div class="lab" style="margin-top:14px">Module audio</div>
-${TRACKS.map(t=>`<div class="c"><div class="trk"><button class="play${S.play===t.id?' on':''}" data-a="play" data-v="${t.id}" aria-label="${S.play===t.id?'Pause':'Play'} ${t.t}">${ic(S.play===t.id?'pause':'play')}</button><div><div class="t" style="font-size:14px">${t.t}</div><div class="m">${t.m}</div></div><b style="font-size:13px">${t.len}</b></div>
+${TRACKS.map(t=>`<div class="c"><div class="trk"><button class="play${S.play===t.id?' on':''}" data-a="play" data-v="${t.id}" aria-label="${S.play===t.id?'Pause':'Play'} ${t.t}">${ic(S.play===t.id?'pause':'play')}</button><div><div class="t" style="font-size:16px">${t.t}</div><div class="m">${t.m}</div></div><b style="font-size:15px">${t.len}</b></div>
 ${S.play===t.id?`<div class="bar"><i style="width:${(S.line+1)/t.ls.length*100}%"></i></div><div class="lines">${t.ls.map((l,i)=>`<p class="${i===S.line?'on':''}"><span class="zh">${l[0]}</span><small>${l[1]}</small></p>`).join('')}</div>`:''}</div>`).join('')}`},
 
 topics:()=>`${top()}<h2 class="h">Topics</h2><p class="sub">Leave a module any time and pick another topic at HSK ${S.lvl||2}. Your progress in each topic is kept.</p>
-${TOPIC_IDS.map(k=>{const t=TOPICS[k];if(t.soon)return `<button class="step" data-a="soon" style="opacity:.6"><span class="dot">·</span><span><span class="t" style="display:block;font-size:14px">${t.t} <span class="zh" data-nopy>${t.zh}</span></span><span class="m">Coming soon</span></span><span class="pill">Soon</span></button>`;
+${TOPIC_IDS.map(k=>{const t=TOPICS[k];if(t.soon)return `<button class="step" data-a="soon" style="opacity:.6"><span class="dot">·</span><span><span class="t" style="display:block;font-size:16px">${t.t} <span class="zh" data-nopy>${t.zh}</span></span><span class="m">Coming soon</span></span><span class="pill">Soon</span></button>`;
  const m=M(k),p=pct(m),st=complete(m)?'Complete':p?`${m.prep.filter(Boolean).length}/3 checks · ${m.calls.length} call${m.calls.length===1?'':'s'} · ${best(m).filter(v=>v>=3).length}/4 criteria`:'Not started';
- return `<button class="step${k===S.cur?' cur':''}" data-a="topic" data-v="${k}"><span class="dot ${complete(m)?'done':'open'}">${complete(m)?ic('check'):'<span class="zh" data-nopy>'+t.zh[0]+'</span>'}</span><span><span class="t" style="display:block;font-size:14px">${t.t} <span class="zh" data-nopy>${t.zh}</span>${k===S.cur?' <span class="pill" style="background:#e0ecf0;color:var(--teal)">Current</span>':''}</span><span class="m">${st}</span><span class="bar" style="margin-top:6px"><i style="width:${p}%"></i></span></span><b style="color:var(--teal);font-size:14px">${p}%</b></button>`}).join('')}`,
+ return `<button class="step${k===S.cur?' cur':''}" data-a="topic" data-v="${k}"><span class="dot ${complete(m)?'done':'open'}">${complete(m)?ic('check'):'<span class="zh" data-nopy>'+t.zh[0]+'</span>'}</span><span><span class="t" style="display:block;font-size:16px">${t.t} <span class="zh" data-nopy>${t.zh}</span>${k===S.cur?' <span class="pill" style="background:#e0ecf0;color:var(--teal)">Current</span>':''}</span><span class="m">${st}</span><span class="bar" style="margin-top:6px"><i style="width:${p}%"></i></span></span><b style="color:var(--teal);font-size:16px">${p}%</b></button>`}).join('')}`,
 cards:()=>{const w=DECK[S.card%DECK.length];const q=plain(S.q);const res=q?DICT.filter(d=>d.h.includes(S.q.trim())||plain(d.p).includes(q)||d.e.toLowerCase().includes(S.q.trim().toLowerCase())):[];
  return `${top()}<h2 class="h">Review vocabulary</h2>
 <label class="search">${ic('search')}<input id="q" type="search" placeholder="Search characters, pinyin, or English" value="${esc(S.q)}" autocomplete="off"></label>
-${q?`<div style="margin-bottom:12px">${res.length?res.map(d=>`<button class="res" data-a="dict" data-v="${DICT.indexOf(d)}"><span class="zh">${d.h}</span><span><b style="font-weight:600;color:var(--red);font-size:13px">${d.p}</b><span class="m" style="display:block">${d.e}</span></span><span class="m">${S.savedW.has(d.h)?'Saved':'›'}</span></button>`).join(''):'<p class="m">No match yet. Try “tea”, “mian” or 茶.</p>'}</div>`:''}
+${q?`<div style="margin-bottom:12px">${res.length?res.map(d=>`<button class="res" data-a="dict" data-v="${DICT.indexOf(d)}"><span class="zh">${d.h}</span><span><b style="font-weight:600;color:var(--red);font-size:15px">${d.p}</b><span class="m" style="display:block">${d.e}</span></span><span class="m">${S.savedW.has(d.h)?'Saved':'›'}</span></button>`).join(''):'<p class="m">No match yet. Try “tea”, “mian” or 茶.</p>'}</div>`:''}
 <div class="c${hl('flash')}"><div style="display:flex;justify-content:space-between"><div class="lab">Due now · ${S.due} left</div><button class="back" data-a="say" data-v="${w.h}" aria-label="Play audio" style="width:34px;height:34px">${ic('spk')}</button></div>
-<div class="flash" data-a="flip" role="button" tabindex="0" aria-label="Reveal card"><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap"><span class="big" data-nopy>${w.h}</span>${S.flip||S.lvl<PY_BELOW?`<span class="py">${w.p}</span>`:''}</div>
-${S.flip?`<div class="t" style="margin-top:10px">${w.e}</div><div class="ex"><div class="zh" style="font-size:14px">${w.x}</div><div class="m">${w.xe}</div></div>`:'<p class="m" style="margin-top:28px">Say it in your head, then tap to reveal.</p>'}</div>
+<div class="flash" data-a="flip" role="button" tabindex="0" aria-label="Reveal card"><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap"><span class="big" data-nopy>${w.h}</span>${S.flip||pyOn()?`<span class="py">${w.p}</span>`:''}</div>
+${S.flip?`<div class="t" style="margin-top:10px">${w.e}</div><div class="ex"><div class="zh" style="font-size:16px">${w.x}</div><div class="m">${w.xe}</div></div>`:'<p class="m" style="margin-top:28px">Say it in your head, then tap to reveal.</p>'}</div>
 ${S.flip?`<div class="rates">${[['Again','<1m'],['Hard','6m'],['Good','1d'],['Easy','4d']].map((r,i)=>`<button class="${i===2?'good':''}" data-a="rate" data-v="${i}">${r[0]}<small>${r[1]}</small></button>`).join('')}</div>`:''}</div>
-<div class="c"><div class="lab">Missed questions</div>${S.missed.length?S.missed.map(m=>`<div style="padding:6px 0;border-bottom:1px solid var(--aline)"><div class="t" style="font-size:13.5px">${esc(m.q)}</div><div class="m">Answer: <span class="${hasZh(m.a)?'zh':''}">${esc(m.a)}</span> · ${esc(m.why)}</div></div>`).join(''):'<p class="m" style="margin:0">None yet. Wrong answers in readiness checks appear here with their explanation.</p>'}</div>
+<div class="c"><div class="lab">My saved characters</div>${S.myCards.length?`<div class="mycards">${S.myCards.map(m=>`<button data-a="charinfo" data-v="${m.h}" data-nopy aria-label="${m.h} details">${m.h}</button>`).join('')}</div><p class="m" style="margin:8px 0 0">They are added to your flashcards above.</p>`:'<p class="m" style="margin:0">Press and hold any Chinese character in the app, then tap “Save to flashcards”.</p>'}</div>
+<div class="c"><div class="lab">Missed questions</div>${S.missed.length?S.missed.map(m=>`<div style="padding:6px 0;border-bottom:1px solid var(--aline)"><div class="t" style="font-size:15.5px">${esc(m.q)}</div><div class="m">Answer: <span class="${hasZh(m.a)?'zh':''}">${esc(m.a)}</span> · ${esc(m.why)}</div></div>`).join(''):'<p class="m" style="margin:0">None yet. Wrong answers in readiness checks appear here with their explanation.</p>'}</div>
 <div class="c"><div class="lab">Dictionary</div><div class="t">${T.t} word list</div><div class="m" style="margin-bottom:10px">Tap a character for definitions, examples, tones and stroke order.</div><div class="tzg">${[...new Set(DICT.slice(0,4).map(w=>w.h).join(''))].slice(0,5).map(c=>`<button class="tok zh" style="width:52px;height:52px;padding:0;font-size:26px;color:var(--teal)" data-a="dictc" data-v="${c}">${c}</button>`).join('')}</div></div>`},
 
 practice:()=>{const ups=S.bookings,past=BUILT.flatMap(k=>M(k).calls.map((c,i)=>({...c,k,i}))).sort((x,y)=>y.at-x.at);
@@ -478,7 +497,7 @@ ${ups.length?ups.map(b=>{const d=days[b.d],pd=prepOf(b.topic);return `<div class
  <div class="kv" style="margin-top:8px"><span class="m">Duration</span><span>15 minutes (${TIMES[b.t]} – ${endTime(b.t)} ET)</span><span class="m">Payment</span><span>${paidTxt(b)}</span><span class="m">Preparation</span><span>${pd>=3?'Done ✓ · you can join':pd+' of 3 checks · finish to join'}</span></div>
  <button class="btn ghost w" style="margin-top:10px" data-a="join">${ic('video')} Join call</button></div>`}).join(''):'<div class="c"><p class="m" style="margin:0">No calls booked yet. Use Schedule to choose a tutor, a day and a time.</p></div>'}
 <div class="lab" style="margin-top:16px">Past calls and feedback</div>
-${past.length?past.map(c=>{const key=c.k+c.i,met=c.sc.filter(v=>v>=3).length,open=S.openFb===key;return `<div class="c"><button class="res" style="grid-template-columns:1fr auto;border:0;padding:0;margin:0;min-height:0;background:none" data-a="fbopen" data-v="${key}"><span><span class="t" style="display:block;font-size:14px">Call ${c.i+1} · ${esc(c.label||TOPICS[c.k].t)}</span><span class="m">${c.when} · Li Na · 15 min · ${met} of 4 dimensions at 3+ · confidence ${c.pre} → ${c.post}</span></span><span class="m">${open?'▴':'▾'}</span></button>
+${past.length?past.map(c=>{const key=c.k+c.i,met=c.sc.filter(v=>v>=3).length,open=S.openFb===key;return `<div class="c"><button class="res" style="grid-template-columns:1fr auto;border:0;padding:0;margin:0;min-height:0;background:none" data-a="fbopen" data-v="${key}"><span><span class="t" style="display:block;font-size:16px">Call ${c.i+1} · ${esc(c.label||TOPICS[c.k].t)}</span><span class="m">${c.when} · Li Na · 15 min · ${met} of 4 dimensions at 3+ · confidence ${c.pre} → ${c.post}</span></span><span class="m">${open?'▴':'▾'}</span></button>
  ${open?`<div class="rub" style="margin-top:10px">${DIMS.map((d,i)=>`<span>${d}</span>${dots(c.sc[i])}<span class="met ${c.sc[i]>=3?'':'no'}">${c.sc[i]>=3?'3+':'Below 3'}</span>`).join('')}</div><div class="lab" style="color:var(--teal);margin-top:10px">Strength</div><div class="m" style="color:var(--aink)">${c.fb[0]}</div><div class="lab" style="margin-top:6px">To improve</div><div class="m" style="color:var(--aink)">${fbZh(c.fb[1])}</div><div class="m" style="margin-top:6px">Hints used: ${c.hints} · ${({free:'free minutes',paid:'bought minutes',charge:usd(PRICE)+' charged'})[c.via]}</div>`:''}</div>`}).join(''):'<div class="c"><p class="m" style="margin:0">Your tutor’s feedback from each call will be kept here.</p></div>'}
 <div class="c"><div class="lab">How booking works</div><ol class="m" style="color:var(--aink);padding-left:18px;margin:4px 0 0;line-height:1.6"><li>Choose a topic in the pop-up: a chapter you have prepared (or will prepare) or your own topic.</li><li>Choose a tutor (qualification, rating and specialty shown).</li><li>Pick a day and time when that tutor is open, shown in your time zone (ET).</li><li>Each call is 15 minutes: ${usd(PRICE)}, or 15 bought minutes.</li><li>Finish the three readiness checks for that topic to join.</li></ol>
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--aline)"><span class="m">${S.freeMin} free min${S.paidMin?' · '+S.paidMin+' bought':''}</span><button class="linkb" data-a="pricing">Pricing and call time ›</button></div></div>
@@ -486,7 +505,7 @@ ${past.length?past.map(c=>{const key=c.k+c.i,met=c.sc.filter(v=>v>=3).length,ope
 
 booking:()=>`${top()}<div style="display:flex;gap:12px;align-items:center"><button class="back" data-a="go" data-v="practice" aria-label="Back">${ic('back')}</button><h2 class="h" style="margin:0;font-size:26px">Book a teacher call</h2></div><p class="sub" style="margin:6px 0 12px 48px">Short speaking practice with a CLI teacher.</p>
 <div class="c" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="lab">Topic</div><div class="t">${esc(S.bk.topic)}</div></div><button class="linkb" data-a="sched">Change ›</button></div>
-<div class="lab" style="margin-top:14px">Choose a tutor</div>${TUTORS.map((u,i)=>`<button class="tut${S.bk.tu===i?' on':''}" data-a="btu" data-v="${i}"><span class="av2" style="background:${u.col}">${u.ini}</span><span><b style="display:block;font-size:14.5px">${u.n}</b><span class="m">${u.city} · ★ ${u.r} · ${u.tag}</span></span><span class="m" style="text-align:right">${S.bk.tu===i?'<b style="color:var(--teal)">Selected</b>':u.t.length+' times'}</span></button>`).join('')}
+<div class="lab" style="margin-top:14px">Choose a tutor</div>${TUTORS.map((u,i)=>`<button class="tut${S.bk.tu===i?' on':''}" data-a="btu" data-v="${i}"><span class="av2" style="background:${u.col}">${u.ini}</span><span><b style="display:block;font-size:16.5px">${u.n}</b><span class="m">${u.city} · ★ ${u.r} · ${u.tag}</span></span><span class="m" style="text-align:right">${S.bk.tu===i?'<b style="color:var(--teal)">Selected</b>':u.t.length+' times'}</span></button>`).join('')}
 <div class="lab" style="margin-top:14px">Choose a date</div><div class="dates">${days.map((d,i)=>`<button class="${S.bk.d===i?'on':''}" data-a="bd" data-v="${i}">${d.m}<b>${d.d}</b>${d.w}</button>`).join('')}</div>
 <div style="display:flex;justify-content:space-between"><div class="lab">Time</div><span class="m">Eastern Time (ET)</span></div><div class="times">${TIMES.map((t,i)=>{const ok=TUTORS[S.bk.tu].t.includes(i);return `<button class="${S.bk.t===i&&ok?'on':''}" data-a="bt" data-v="${i}" ${ok?'':'disabled aria-label="'+t+', not available"'}>${t}</button>`}).join('')}</div><p class="m" style="margin:-6px 0 12px">Crossed-out times are not open for ${TUTORS[S.bk.tu].n}.</p>
 <div class="c"><div class="lab">Call length and price</div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font:600 26px/1 'Noto Serif',serif">15 min</b><b style="font-size:18px;color:var(--red)">${usd(PRICE)}</b></div><div class="m" style="margin-top:6px">Choosing your tutor is a paid booking: $20 per hour, ${usd(PRICE)} per call.${S.paidMin>=CALL?` You can use 15 of your ${S.paidMin} bought minutes.`:''}${S.freeMin?` Free minutes are for Talk now with any tutor online.`:''}</div></div>
@@ -499,14 +518,14 @@ function callView(){const q=SCRIPT[C.i],st=q.st,m=Math.floor(C.t/60),s=String(C.
  <div class="callscroll" id="cs">${C.log.map(l=>`<div class="bub ${l.me?'me':''} ${l.tip?'tip':''}">${l.z?`<span class="zh">${l.z}</span>`:''}${l.e?`<small>${l.e}</small>`:''}</div>`).join('')}
  ${C.end?'':q.o.map((o,i)=>`<button class="reply zh ${C.wrong===i?'wrong':''}" data-a="say2" data-v="${i}">${o}</button>`).join('')}
  ${C.end?`<button class="btn w" style="margin-top:8px" data-a="endcall">${ic('phone')} End call</button>`:''}</div>
- <div class="ctrls"><button data-a="say" data-v="${esc(q.z)}" aria-label="Replay tutor">${ic('spk')}</button><button data-a="chint" aria-label="Hint">${ic('bulb')}</button><button class="end" data-a="endcall" aria-label="End call">${ic('phone')}</button></div></div>`}
+ <div class="ctrls"><button data-a="pytoggle" aria-label="Pinyin ${pyOn()?'on':'off'}" style="${pyOn()?'background:var(--teal)':''}"><span class="zh" data-nopy style="font-size:18px">拼</span></button><button data-a="say" data-v="${esc(q.z)}" aria-label="Replay tutor">${ic('spk')}</button><button data-a="chint" aria-label="Hint">${ic('bulb')}</button><button class="end" data-a="endcall" aria-label="End call">${ic('phone')}</button></div></div>`}
 
 function render(){if(S.lvl)load();
  if(S.inCall){view.innerHTML=callView();const cs=$('#cs');if(cs)cs.scrollTop=cs.scrollHeight}
  else{const same=lastTab===S.tab,st=view.scrollTop;view.innerHTML=R[S.tab]();view.scrollTop=same?st:0;lastTab=S.tab}
  const tt=S.tab==='booking'?'practice':S.tab==='topics'?'path':S.tab;$('#tabs').style.display=S.tab==='start'||S.inCall?'none':'';
  $('#tabs').innerHTML=[['home','Home'],['path','Path'],['cards','Cards'],['practice','Book']].map(([k,l])=>`<button class="${tt===k?'on':''}" data-a="go" data-v="${k}">${ic(k==='practice'?'cal':k)}${l}</button>`).join('');
- pyAll(view);document.querySelector('meta[name=theme-color]').content=S.inCall?'#1f1c1a':'#faf8f4';
+ pyAll(view);document.querySelector('meta[name=theme-color]').content=S.inCall?'#1f1c1a':'#faf8f4';scrEl.classList.toggle('dark',!!S.inCall);
  renderNotes();renderSide();saveState()}
 function nkey(){if(POP)return 'pricing';if(S.inCall)return 'call';if(SH==='act')return 'check';if(SH==='profile')return 'profile';if(SH==='fb'||(SH&&SH.rec)||(SH&&SH.conf))return S.calls.length||C?'feedback':'call';return S.tab}
 function renderNotes(){const k=nkey(),n=NOTES[k];$('#nk').textContent=n.n;$('#nt').textContent=n.t;
@@ -554,14 +573,23 @@ function drawSheet(){let h='<div class="grab"></div>';
   <div class="c"><div class="lab">Current module</div><div class="t">${T.t}</div><div class="m">Preparation ${S.prep.filter(Boolean).length}/3 · calls ${S.calls.length} · speaking tasks ${S.tasks}</div></div>
   <div class="c"><div class="lab">Speaking criteria</div><div class="rub">${DIMS.map((d,i)=>`<span>${d}</span>${dots(b[i])}<span class="met ${b[i]>=3?'':'no'}">${b[i]>=3?'Met':'Not yet'}</span>`).join('')}</div></div>
   <div class="c"><div class="lab">Latest tutor feedback</div><div class="m" style="color:var(--aink)">${S.calls.length?fbZh(S.calls[S.calls.length-1].fb[1]):'No calls yet.'}</div></div>
-  <div class="c"><div class="lab">Learning preferences</div><div class="m" style="color:var(--aink)">English explanations · ${S.lvl<PY_BELOW?'pinyin over all practice Chinese':'pinyin on flashcards'} · slower audio</div></div>
-  <div class="c"><div class="lab">Topics</div>${BUILT.map(k=>`<div style="display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0"><span>${TOPICS[k].t}</span><b style="color:var(--teal)">${pct(M(k))}%</b></div>`).join('')}</div>
+  <div class="c"><div class="lab">Learning preferences</div><div class="m" style="color:var(--aink)">English explanations · ${pyOn()?'pinyin over all Chinese':'pinyin on flashcards only'} · slower audio</div></div>
+  <div class="c"><div class="lab">Topics</div>${BUILT.map(k=>`<div style="display:flex;justify-content:space-between;font-size:15.5px;padding:3px 0"><span>${TOPICS[k].t}</span><b style="color:var(--teal)">${pct(M(k))}%</b></div>`).join('')}</div>
   <p class="m">Tutors see only information relevant to instruction. Private records are not shared by default.</p><button class="btn ghost w" style="margin-top:6px" data-a="resetall">Reset my progress</button>`}
  else if(SH==='booked'){const d=days[S.call.d];h+=`<div style="text-align:center"><span style="display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--teal);color:#fff">${ic('check')}</span><div class="h" style="margin-top:10px">Call booked</div><p class="sub">${S.call.tutor} · ${d.w}, ${d.m} ${d.d} · ${TIMES[S.call.t]} ET<br>${esc(S.call.topic)} · 15 minutes (${TIMES[S.call.t]} – ${endTime(S.call.t)} ET) · ${paidTxt(S.call)}</p><div class="c" style="text-align:left"><div class="lab">Before your call</div><div class="m">${prepOf(S.call.topic)>=3?'Your preparation is done. Review missed questions once more.':'Finish the vocabulary, grammar and reading checks. You can only join the call once they are done.'}</div></div><button class="btn w" data-a="fin2">Done</button></div>`}
  else if(SH==='classes'){h+=`${X}<div class="lab">Online classes</div><div class="h" style="font-size:24px">Openings this week</div>${[['Tue 7:00 PM ET','HSK 2 group · 4 seats'],['Thu 8:00 AM ET','Tones workshop · 2 seats'],['Sat 10:00 AM ET','Heritage learners · 6 seats']].map(c=>`<div class="c"><div class="t">${c[0]}</div><div class="m">${c[1]}</div></div>`).join('')}<p class="m">Joining a class is outside this prototype.</p>`}
  sheet.innerHTML=h;pyAll(sheet);openSheet();renderNotes()}
 
 function drawPop(){if(!POP){pop.classList.remove('on');pop.innerHTML='';renderNotes();return}const k=POP.k,sel=POP.sel||60;let h='';
+ if(k==='char'){const c=POP.c,d=CH[c]||{p:PYW[c]&&PYW[c]!=='?'?PYW[c]:'',pos:'',e:'',x:'',xe:''},words=ALLW.filter(w=>w.h.includes(c)&&w.h!==c).slice(0,4),saved=S.myCards.some(m=>m.h===c);
+  h=`<button class="x" data-a="pclose" aria-label="Close">${ic('x')}</button><div class="lab">Character</div>
+  <div style="display:flex;gap:16px;align-items:center"><span class="big" data-nopy style="font-size:76px">${c}</span><div><div class="py" style="font-size:24px">${esc(d.p)}</div>${d.pos?`<span class="pill" style="background:#e0ecf0;color:var(--teal);margin-top:6px">${esc(d.pos)}</span>`:''}</div></div>
+  ${d.e?`<div class="t" style="margin-top:12px">${esc(d.e)}</div>`:''}
+  <div style="display:flex;gap:8px;margin:14px 0;flex-wrap:wrap"><button class="btn ghost" data-a="say" data-v="${c}">${ic('spk')} Listen</button><button class="btn${saved?' ghost':''}" data-a="savechar" data-v="${c}">${saved?ic('check')+' In flashcards':'+ Save to flashcards'}</button></div>
+  ${d.x?`<div class="lab">Example</div><div class="ex"><div class="zh" style="font-size:20px">${esc(d.x)}</div><div class="chline">${esc(pyLine(d.x))}</div><div class="m">${esc(d.xe)}</div></div><button class="linkb" style="margin-top:6px" data-a="say" data-v="${esc(d.x)}">${ic('spk')} Hear the sentence</button>`:''}
+  ${words.length?`<div class="lab" style="margin-top:14px">Words with ${c}</div>`+words.map(w=>`<button class="res" style="grid-template-columns:auto 1fr" data-a="say" data-v="${w.h}"><span class="zh">${w.h}</span><span><b style="font-weight:600;color:var(--red);font-size:15px">${w.p}</b><span class="m" style="display:block">${w.e}</span></span></button>`).join(''):''}
+  <p class="m" style="margin:10px 0 0">Audio is generated speech from your phone's Chinese voice.</p>`;
+  pop.innerHTML=`<div class="popc">${h}</div>`;pop.classList.add('on');return}
  if(k==='topic'){const now=POP.mode==='now',ts=POP.ts;
   h=`<button class="x" data-a="pclose" aria-label="Close">${ic('x')}</button><div class="lab">${now?'Talk now':'Schedule a call'}</div><div class="h" id="popt" style="font-size:24px;margin-bottom:4px">What would you like to talk about?</div>
   <p class="sub" style="margin:0 0 10px">Pick a chapter you have prepared${now?'':' (or one you will prepare before the call)'}, or describe your own topic.</p>
@@ -596,6 +624,9 @@ function playTrack(id){clearTimeout(trackT);if(S.play===id){S.play=null;try{spee
 
 function act(a,v){
  switch(a){
+ case 'pytoggle':S.pyOn=!pyOn();render();if(SH)drawSheet();toast(S.pyOn?'Pinyin on':'Pinyin off');break;
+ case 'charinfo':POP={k:'char',c:v};drawPop();break;
+ case 'savechar':{const i=S.myCards.findIndex(m=>m.h===v);if(i<0){const d=CH[v]||{};S.myCards.push({h:v,p:d.p||PYW[v]||'',e:d.e||'',x:d.x||v,xe:d.xe||''});S.saved++;toast('Saved to flashcards: '+v)}else{S.myCards.splice(i,1);S.saved--;toast('Removed from flashcards: '+v)}render();drawPop();break}
  case 'resetall':if(confirm('Reset all progress on this phone?')){localStorage.removeItem(SAVE_KEY);reset()}break;
  case 'go':S.tab=v;if(v!=='path'){clearTimeout(trackT);S.play=null}render();break;
  case 'jump':closeSheet();if(v==='call'){S.tab='practice';render();act('talk');}else if(v==='feedback'){if(S.calls.length){SH='fb';drawSheet()}else{toast('Feedback appears after a tutor call.');S.tab='practice';render()}}else{S.tab=v;render()}break;
@@ -667,6 +698,18 @@ view.addEventListener('change',e=>{if(e.target.id==='topic')S.bk.topic=e.target.
 function reset(){clearTimeout(trackT);clearInterval(callT);clearInterval(recT);try{speechSynthesis.cancel()}catch(e){}S=fresh();C=null;POP=null;drawPop();closeSheet();lastTab='';render()}
 $('#reset').addEventListener('click',reset);
 function idle(){}
+// Long-press a Chinese character for details
+{let lpT=null,lpX=0,lpY=0,lpFired=false;
+ const isZh=c=>/[\u4e00-\u9fa5]/.test(c);
+ function charAt(x,y){let n,o;if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(!r)return null;n=r.startContainer;o=r.startOffset}else if(document.caretPositionFromPoint){const q=document.caretPositionFromPoint(x,y);if(!q)return null;n=q.offsetNode;o=q.offset}else return null;
+  if(!n||n.nodeType!==3)return null;const el=n.parentElement;
+  if(el&&el.closest('rt')){const rb=el.closest('ruby'),t=[...rb.childNodes].filter(c=>c.nodeType===3).map(c=>c.nodeValue).join('');if(!t)return null;const rc=rb.getBoundingClientRect();return t[Math.min(t.length-1,Math.max(0,Math.floor((x-rc.left)/rc.width*t.length)))]}
+  const s=n.nodeValue;for(const i of [o,o-1,o+1]){if(i<0||i>=s.length)continue;const rr=document.createRange();rr.setStart(n,i);rr.setEnd(n,i+1);const b=rr.getBoundingClientRect();if(x>=b.left-2&&x<=b.right+2&&y>=b.top-3&&y<=b.bottom+3)return s[i]}return null}
+ scrEl.addEventListener('pointerdown',e=>{if(e.button>0)return;lpFired=false;clearTimeout(lpT);lpX=e.clientX;lpY=e.clientY;lpT=setTimeout(()=>{if(POP&&POP.k==='char')return;const c=charAt(lpX,lpY);if(c&&isZh(c)){lpFired=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}POP={k:'char',c};drawPop()}},450)});
+ scrEl.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-lpX,e.clientY-lpY)>10)clearTimeout(lpT)});
+ ['pointerup','pointercancel'].forEach(t=>scrEl.addEventListener(t,()=>clearTimeout(lpT)));
+ document.addEventListener('click',e=>{if(lpFired){e.stopPropagation();e.preventDefault();lpFired=false}},true);
+ scrEl.addEventListener('contextmenu',e=>e.preventDefault());}
 render();
 
 }
